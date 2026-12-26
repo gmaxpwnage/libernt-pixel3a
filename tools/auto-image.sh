@@ -9,6 +9,7 @@ R="$(tools/hives.sh $D/hives $I "$@") Windows/system32/drivers/ramlog.sys=$P/too
 [ $W = emu ] && R="$R Windows/system32/drivers/emugpu.sys=$P/toolchain/emugpu-release.sys"
 # The drivers straight from Mesa's build
 for f in d3d10umd/adrenod3d wgl/mesa_gallium; do n=${f#*/}.dll; cp $O/dll/opengl/mesa_gallium/mesa-source/cmake-build/src/gallium/targets/$f.dll $D/$n; cp $D/$n $D/${n%.dll}.sym; $B/llvm-strip --strip-debug $D/$n; $O/host-tools/bin/pefixup --checksum $D/$n; R="$R Windows/system32/$n=$D/$n"; done
+for r in $SWAP; do R="$R $r"; done # SWAP: more files to replace, as Windows/path=/absolute/file
 for f in $FILES; do R="$R Users/Public/Desktop/${f##*/}=$f"; done
 REPLACE="$R" PROGS="runtests adrenotest glcheck d3d11_apitest dxgi_apitest $MORE" RUNFILE=$C timeout 200 tools/gpu-iso.sh $OUT 2>&1 | grep -v "^Partition\|warning\|note:\|^ *|\|^ *[0-9]* |" || :
 ls -la $OUT

@@ -24,6 +24,7 @@ sed -e 's/#define RATE_MS 300/#define RATE_MS 4000/' -e 's/^    trace("%s", line
 for f in ${PROGS:=adrenotest glcheck}; do
   if [ $f = glcheck ]; then build glcheck $T/glcheck.c $T; elif [ -e $P/tools/$f.c ]; then build $f $P/tools/$f.c; fi
 done
+[ ! boot/bootcd.cmake.lst -nt bootloader/image/media/files.lst ] || { echo "the file list is old: run tools/build-target.sh bootloadercd" >&2; exit 1; }
 cp bootloader/image/media/files.lst $T/files.lst
 for r in $REPLACE; do grep -v "^${r%%=*}=" $T/files.lst > $T/files.new; mv $T/files.new $T/files.lst; echo "$r" >> $T/files.lst; done
 START="ProgramData/Microsoft/Windows/Start Menu/Programs/Startup"

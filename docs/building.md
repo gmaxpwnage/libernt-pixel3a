@@ -8,6 +8,7 @@ libernt-pixel3a/
   libernt/submodules/mesa/    fork of libernt-mesa, branch sargo
   toolchain/                  cmake/bin, ninja, llvm, venv, home (see below)
   device-dump/gpu/firmware/   files from your own phone
+  device-dump/modem-fw/       files from your own phone, for Wi-Fi
   probe/                      images and test programs
 ```
 
@@ -22,6 +23,9 @@ libernt-pixel3a/
 
 Two CMake options matter: `MESA_GALLIUM_FROM_SOURCE=ON` builds Mesa from the checkout, and `QCOM_ADRENO_FIRMWARE_DIR` names the firmware
 folder. Without the firmware the image builds, but the GPU driver does not start.
+`QCOM_MODEM_FIRMWARE_DIR` does the same for the modem and Wi-Fi, see [wifi.md](wifi.md). Never share an image that was built with it.
+
+Build the target `bootloadercd` after you add a driver or an INF. `bootcd` alone does not refresh the list of files that the image scripts read.
 
 `tools/mesa-build.sh TARGET` rebuilds one Mesa target quickly. After a change to vkd3d-shader build `d3d12vk` first and then `adrenod3d`,
 which links that library.

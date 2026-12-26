@@ -7,9 +7,10 @@ meant to become one pull request.
 |---|---|---|---|
 | LiberNT fork | `sargo` | `master` of 26 December 2026 (`92673355f92`) | see "Checks" |
 | LiberNT fork | `sargo-round34` | `420ea40a` | on the phone, 398 of 430 test programs |
+| LiberNT fork | `sargo-wifi` | `sargo-round34` | Wi-Fi on the phone, see [wifi.md](wifi.md) |
 | libernt-mesa fork | `sargo` | `ros-dev` (`c740afc`) | on the phone, same round |
 
-The two LiberNT branches hold the same changes. In `sargo`, `DWM_DX_PUBLISH_R8G8B8A8` has a new value, because upstream now uses the old one,
+`sargo` and `sargo-round34` hold the same changes. `sargo-wifi` adds three commits that still have to move to current master. In `sargo`, `DWM_DX_PUBLISH_R8G8B8A8` has a new value, because upstream now uses the old one,
 and `SetRotation` follows upstream's new rule for flip chains.
 
 ## Suggested order
@@ -33,13 +34,18 @@ and `SetRotation` follows upstream's new rule for flip chains.
 7. `[SOFTGPU]`, `[QCOMADRENO]`, `[QCOMDPU]`, `[OPENGL32]`, `[MESA_GALLIUM]`, together with the Mesa commits that add the LiberNT render node.
    Fix the memory hole in [gpu.md](gpu.md#open) first.
 
+**Wi-Fi**
+
+8. `[HAL]` interrupts per device tree node, `[QCMODEM]` and `[QCOMWLAN]`, after the device tree support
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
 - **Tests that pin a fix.** The changes to `inflib`, `gdi32`, `dxgkrnl` and `d3dumdrt` have none.
 - **Guards in Wine code.** Changes to third-party code belong under `#ifdef __LIBERNT__` with the original in `#else`. The vkd3d changes do
   not have that yet.
-- **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run.
+- **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
+  `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
 - **A line about AI** in the pull request, not in the commit.

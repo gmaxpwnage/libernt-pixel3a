@@ -10,7 +10,9 @@ The system boots from RAM over USB. Nothing is written to the phone.
 | Touch | works, one finger as a mouse |
 | USB keyboard and mouse | work through a hub that has a charger plugged in; the phone does not supply 5 V |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
-| Internal storage, buttons, battery, audio, Wi-Fi, modem, camera | no drivers |
+| Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 GHz; 20 MHz channels only, see [docs/wifi.md](docs/wifi.md) |
+| Modem | runs only as the host of the Wi-Fi firmware; no calls, no mobile data |
+| Internal storage, buttons, battery, audio, camera | no drivers |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.
@@ -19,7 +21,7 @@ you don't trust.
 
 | Repository | Contents |
 |---|---|
-| [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic |
+| [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic; Wi-Fi is in [`sargo-wifi`](https://github.com/gmaxpwnage/LiberNT/tree/sargo-wifi) |
 | [libernt-mesa fork](https://github.com/gmaxpwnage/libernt-mesa/tree/sargo), branch `sargo` | freedreno (OpenGL, Direct3D 10/11) and Turnip (Vulkan) |
 | This one | documentation, U-Boot settings, build and test scripts |
 
@@ -30,13 +32,15 @@ you don't trust.
 - [Building](docs/building.md)
 - [Starting it on the phone](docs/booting.md)
 - [State of the GPU](docs/gpu.md)
+- [Wi-Fi](docs/wifi.md)
 - [Hardware notes](docs/hardware.md)
 - [Testing](docs/testing.md)
 - [Upstreaming](docs/upstreaming.md)
 
 ## Never publish
 
-Images built with the GPU firmware contain files that belong to Qualcomm. `device-dump/` holds files from a phone, which can include its
+Images built with the GPU or modem firmware contain files that belong to Qualcomm. **Images with the modem firmware also hold the IMEI and radio
+calibration of the phone they came from.** Logs of a Wi-Fi scan name the networks around you. `device-dump/` holds files from a phone, which can include its
 serial number, IMEI and radio calibration. `.gitignore` covers both; keep it that way.
 
 ## AI assistance

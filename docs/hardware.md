@@ -14,7 +14,9 @@
 | eMMC | SDHCI-MSM v5 7c4000, SPI 641 | none; the SD core lacks Qualcomm's part |
 | Pins | TLMM 3400000 | none |
 | Clocks and regulators | GCC, RPMh | none; LiberNT keeps what U-Boot left on |
-| SMMU of the system | 15000000 | none; the mappings of U-Boot stay in place |
+| Modem | 4080000, status 4180000, SPI 266, 449, 451; memory 8b000000 to 94800000; shared memory 86000000 | `drivers/bus/qcmodem` |
+| Wi-Fi | WCN3990 at 18800000, SPI 414 to 425, firmware memory 94d00000, stream 40 of the system SMMU | `drivers/network/dd/qcomwlan` |
+| SMMU of the system | 15000000 | none; the mappings of U-Boot stay in place, the Wi-Fi driver opens its own stream |
 
 LiberNT builds its ACPI tables from the device tree that the firmware hands over (`bootloader/uefi/fdtacpi.c`) and lists device tree nodes
 as `FDT\<compatible>`, so there is no ACPI written by hand.
