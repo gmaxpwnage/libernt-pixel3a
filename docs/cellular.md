@@ -24,7 +24,7 @@ Tested on one phone in one network, on 26 December 2026.
 
 Not tested: **emergency calls**, incoming calls, answering, texts from other phones, other networks, a lost connection.
 
-Not there yet: loudspeaker, volume, echo cancelling, key tones during a call, IPv6, calls without LTE (2G and 3G). Calls only ring while `phone.exe` runs.
+Not there yet: loudspeaker and volume during a call, echo cancelling, key tones during a call, IPv6, calls without LTE (2G and 3G). Calls only ring while `phone.exe` runs.
 
 **Do not rely on this for emergency calls.**
 

@@ -18,8 +18,9 @@
 | Wi-Fi | WCN3990 at 18800000, SPI 414 to 425, firmware memory 94d00000, stream 40 of the system SMMU | `drivers/network/dd/qcomwlan` |
 | SMMU of the system | 15000000 | none; the mappings of U-Boot stay in place, the Wi-Fi and cellular drivers open their own streams |
 | Packet engine | IPA 3.5.1 at 1e40000, GSI 1e04000, SPI 311 and 432, streams 720 to 722 of the system SMMU | `drivers/bus/qcmodem`, `drivers/network/dd/qcomcell` |
-| Audio processor | PAS 1, memory 95800000, SPI 170 and 172 | `drivers/bus/qcmodem`, for calls only |
-| Call sound | CS35L36 amplifiers (40 earpiece, 41 loudspeaker) and RT5514 microphone converter (57) on GENI I2C a88000 | `drivers/bus/qcmodem`; the loudspeaker stays off |
+| Audio processor | PAS 1, memory 95800000, SPI 170 and 172 | `drivers/bus/qcmodem`. Samples for the loudspeaker go through stream 1801 of the system SMMU |
+| Sound chips | CS35L36 amplifiers (40 earpiece, 41 loudspeaker) and RT5514 microphone converter (57) on GENI I2C a88000. The amplifiers get their samples over pins 8 to 11 of the audio processor; pins 65 to 68 belong to the microphone converter | `drivers/bus/qcmodem`; calls use the earpiece |
+| Sound of programs | 48 kHz, 10 ms at a time, through the audio processor to amplifier 41. Nothing watches how far the loudspeaker moves, so the amplifier stays at 6 dB (Android: 17 dB with protection) and everything below 300 Hz is taken out | `drivers/wdm/audio/drivers/qcomaudio`, see [Sound](#sound) |
 
 LiberNT builds its ACPI tables from the device tree that the firmware hands over (`bootloader/uefi/fdtacpi.c`) and lists device tree nodes
 as `FDT\<compatible>`, so there is no ACPI written by hand.
@@ -36,3 +37,15 @@ The scripts did this from U-Boot before there was a driver, and still help when 
 - The secure world has to accept the "zap" image: PAS 13, calls 42000201 (metadata), 42000202 (memory) and 42000205 (verify).
 - The SQE firmware is loaded without its first word.
 - **Never read 5040004 to 504000c.** A read of four words at 5040000 stops the phone. Read documented registers one at a time.
+
+## Sound
+
+A person listened to it on 26 December 2026: the system's sounds play and the volume follows. Tones, distortion and loudness were not measured.
+
+- `qcomaudio` is the sound card that LiberNT sees. It mixes, sets the volume and hands 10 ms at a time to `qcmodem`, which owns the audio processor
+  and the amplifiers. It needs the files of the audio processor (`adsp.*`, see [cellular.md](cellular.md#firmware)) and the device tree of the
+  U-Boot fork, which names the SMMU stream.
+- **Do not raise the amplifier's gain** or lower the 300 Hz limit without protection for the loudspeaker. Android has it, LiberNT does not.
+- A call has priority. Programs that play go on in silence, at the normal pace.
+- The amplifier turns off 3 seconds after the last sound.
+- Not there: recording, the earpiece as a second channel, the loudspeaker during a call, sound when the modem does not start.

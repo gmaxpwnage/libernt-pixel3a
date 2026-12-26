@@ -42,6 +42,10 @@ new rule for flip chains.
 
 9. `[FDTDRV][QCOMWLAN]`, `[QCMODEM]` data, texts and calls, `[QCOMCELL]` and `[PHONE]`, after Wi-Fi
 
+**Sound**
+
+10. `[QCMODEM]` playback and `[QCOMAUDIO]`, after cellular
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -50,7 +54,8 @@ new rule for flip chains.
   not have that yet.
 - **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
   `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not. The cellular code had Clang's analyzer on every file, and
-  `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT.
+  `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
+  host tests include.
 - **Calls.** Someone has to listen to one, and to call the phone.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
@@ -70,6 +75,7 @@ For `sargo` on current master:
 | Wi-Fi drivers | build for arm64, debug; their host tests pass |
 | On the phone | starts, data, texts and calls work, Wi-Fi scans. Joining a Wi-Fi network and the test programs ran only on the older `master` |
 | Cellular commits | arm64 in debug and release build, their host tests pass; not built one by one |
+| Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
 Two gaps: Turnip cannot be built for LiberNT before the Mesa commit that adds its kernel layer, and the commits were not each linked or
