@@ -10,7 +10,7 @@ The system boots from RAM over USB. Nothing is written to the phone.
 | Touch | works, one finger as a mouse |
 | USB keyboard and mouse | work through a hub that has a charger plugged in; the phone does not supply 5 V |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
-| Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 GHz; 20 MHz channels only, see [docs/wifi.md](docs/wifi.md) |
+| Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
 | Modem | runs only as the host of the Wi-Fi firmware; no calls, no mobile data |
 | Internal storage, buttons, battery, audio, camera | no drivers |
 

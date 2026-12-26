@@ -10,7 +10,7 @@ meant to become one pull request.
 | LiberNT fork | `sargo-wifi` | `sargo-round34` | Wi-Fi on the phone, see [wifi.md](wifi.md) |
 | libernt-mesa fork | `sargo` | `ros-dev` (`c740afc`) | on the phone, same round |
 
-`sargo` and `sargo-round34` hold the same changes. `sargo-wifi` adds three commits that still have to move to current master. In `sargo`, `DWM_DX_PUBLISH_R8G8B8A8` has a new value, because upstream now uses the old one,
+`sargo` and `sargo-round34` hold the same changes. `sargo-wifi` adds the Wi-Fi commits, which still have to move to current master. In `sargo`, `DWM_DX_PUBLISH_R8G8B8A8` has a new value, because upstream now uses the old one,
 and `SetRotation` follows upstream's new rule for flip chains.
 
 ## Suggested order

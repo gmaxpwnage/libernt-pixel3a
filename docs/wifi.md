@@ -12,13 +12,27 @@ The code is in the branch `sargo-wifi` of the LiberNT fork, on top of `sargo-rou
 
 ## State
 
-Tested on one phone (G020G) with one home network on 2.4 GHz, WPA2 with AES on a 20 MHz channel: scan, connect, DHCP, IPv4 and IPv6 pings,
-disconnect and connect again. The scan also finds networks on 5 GHz.
+Tested on one phone (G020G) with one home network on 2.4 and 5 GHz, WPA2 with AES: scan, connect, DHCP, IPv4 and IPv6 pings,
+disconnect and connect again.
 
-Not tested: connecting on 5 GHz, transfer speed, long connections, a lost access point, and restarting the radio after its firmware fails.
+TCP to a PC on the same network, 6 seconds each, with one and with four connections:
 
-Not there yet: channels of 40 and 80 MHz, power saving, hidden networks, TKIP, WPA3, and following an access point to another channel.
-The driver does not read the phone's own MAC address. It makes up a new one at each start.
+| Band | Channel | Link rate | Received | Sent |
+|---|---|---|---|---|
+| 5 GHz | 80 MHz | 867 Mbit/s | 259 and 299 Mbit/s | 286 and 298 Mbit/s |
+| 2.4 GHz | 20 MHz | 144 Mbit/s | 96 and 99 Mbit/s | 82 and 82 Mbit/s |
+
+The numbers vary between runs: another one sent 212 Mbit/s on 5 GHz. A scan during a transfer slows it down for some seconds.
+
+Not tested: channels of 40 MHz, channels with radar, long connections, a lost access point, and restarting the radio after its firmware fails.
+
+Not there yet: channels of 160 MHz, power saving, hidden networks, TKIP, WPA3, and following an access point to another channel.
+
+## Address
+
+The stock bootloader passes the phone's Wi-Fi address to U-Boot, in the device tree property `/chosen/cdt/cdb2/wlan_mac1`. `u-boot/sargo.patch`
+copies it to `local-mac-address` of the Wi-Fi node, where the driver looks for it. Without that patch the driver makes up a new address at
+each start.
 
 ## Firmware
 

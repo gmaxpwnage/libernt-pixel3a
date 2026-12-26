@@ -2,7 +2,11 @@
 #include <dt-bindings/reset/qcom,sdm845-pdc.h>
 
 / {
-	aliases { serial0 = &dbg_uart; };
+	aliases {
+		serial0 = &dbg_uart;
+		/* U-Boot stores the address of the adapter in this node */
+		ethernet0 = &wifi;
+	};
 
 	/* Signals between this processor and the modem */
 	smp2p-mpss {

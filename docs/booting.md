@@ -10,7 +10,7 @@ stock bootloader -> U-Boot in a boot image -> EFI -> FreeLoader -> LiberNT
 
 Base: `904d52b8cc8ae5e7983fc2a328a1fde200702c93` (v2027.01-rc5).
 
-1. Apply `u-boot/sargo.patch`. It adds the pins of the touch controller and the PM660 GPIOs.
+1. Apply `u-boot/sargo.patch`. It adds the pins of the touch controller, the PM660 GPIOs and the phone's Wi-Fi address.
 2. Copy `sargo-probe.config` and `sargo-probe.env` to `board/qualcomm/`, and the `.dtsi` to `arch/arm/dts/`.
 3. Build, with `CROSS_COMPILE` set to an aarch64 compiler:
    ```
