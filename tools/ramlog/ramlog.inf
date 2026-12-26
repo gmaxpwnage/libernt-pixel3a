@@ -1,0 +1,9 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog","ErrorControl",0x00010001,0x00000000
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog","ImagePath",0x00020000,"system32\drivers\ramlog.sys"
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog","Start",0x00010001,0x00000000
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog","Type",0x00010001,0x00000001
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog","Group",0x00000000,"System Reserved"

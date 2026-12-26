@@ -1,0 +1,15 @@
+# Checkouts and build products next to the tools
+/libernt/
+/toolchain/
+/probe/
+/u-boot/src/
+*.log
+*.iso
+*.img
+# Files taken from the phone: firmware of the vendor, serial numbers, radio calibration
+/device-dump/
+*.fw
+*.mdt
+*.mbn
+*.b[0-9][0-9]
+__pycache__/

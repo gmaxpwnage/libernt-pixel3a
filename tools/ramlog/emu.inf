@@ -1,0 +1,11 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","Log",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","Watchdog",0x00010001,0
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","Minutes",0x00010001,20
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","Screen",0x00010001,0x45e90000
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","ScreenWidth",0x00010001,800
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","ScreenHeight",0x00010001,600
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","ScreenPitch",0x00010001,3200

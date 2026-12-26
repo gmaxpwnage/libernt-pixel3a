@@ -1,0 +1,12 @@
+/ {
+	aliases { serial0 = &dbg_uart; };
+};
+&qupv3_id_1 {
+	dbg_uart: serial@a90000 {
+		compatible = "qcom,geni-debug-uart";
+		reg = <0 0x00a90000 0 0x4000>;
+		clocks = <&gcc GCC_QUPV3_WRAP1_S4_CLK>;
+		clock-names = "se";
+		interrupts = <GIC_SPI 357 IRQ_TYPE_LEVEL_HIGH>;
+	};
+};

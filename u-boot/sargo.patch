@@ -1,0 +1,49 @@
+diff --git a/drivers/gpio/qcom_spmi_gpio.c b/drivers/gpio/qcom_spmi_gpio.c
+index d06b9a4b..bcaf11ef 100644
+--- a/drivers/gpio/qcom_spmi_gpio.c
++++ b/drivers/gpio/qcom_spmi_gpio.c
+@@ -734,9 +734,10 @@ static int qcom_spmi_pmic_gpio_probe(struct udevice *dev)
+ 
+ 		pad->base = plat->pid + i * PMIC_GPIO_ADDRESS_RANGE;
+ 
++		/* Pins owned by another processor cannot be read: leave them disabled */
+ 		ret = spmi_pmic_gpio_populate(plat, pad);
+ 		if (ret < 0)
+-			return ret;
++			dev_dbg(dev, "pin %d is not available: %d\n", i + 1, ret);
+ 	}
+ 
+ 	return 0;
+@@ -745,6 +746,7 @@ static int qcom_spmi_pmic_gpio_probe(struct udevice *dev)
+ static const struct udevice_id qcom_spmi_pmic_gpio_ids[] = {
+ 	{ .compatible = "qcom,pm6150l-gpio" },
+ 	{ .compatible = "qcom,pm6350-gpio" },
++	{ .compatible = "qcom,pm660-gpio" },
+ 	{ .compatible = "qcom,pm660l-gpio" },
+ 	{ .compatible = "qcom,pm7325-gpio" },
+ 	{ .compatible = "qcom,pm7550-gpio" },
+diff --git a/drivers/pinctrl/qcom/pinctrl-sdm670.c b/drivers/pinctrl/qcom/pinctrl-sdm670.c
+index 830fe7d8..8209968e 100644
+--- a/drivers/pinctrl/qcom/pinctrl-sdm670.c
++++ b/drivers/pinctrl/qcom/pinctrl-sdm670.c
+@@ -17,6 +17,7 @@ static char pin_name[MAX_PIN_NAME_LEN] __section(".data");
+ 
+ static const struct pinctrl_function sdm670_pinctrl_functions[] = {
+ 	{ "gpio", 0 },
++	{ "qup9", 1 }, /* gpio 6 and 7, I2C to the touch controller */
+ 	{ "blsp_uart2", 3 }, /* gpio 4 and 5, used for debug uart */
+ };
+ 
+diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
+index 24ae0c23..137b98c8 100644
+--- a/drivers/usb/dwc3/gadget.c
++++ b/drivers/usb/dwc3/gadget.c
+@@ -1168,7 +1168,7 @@ static int dwc3_gadget_ep_dequeue(struct usb_ep *ep,
+ 			dwc3_stop_active_transfer(dwc, dep->number, true);
+ 			goto out1;
+ 		}
+-		dev_err(dwc->dev, "request %p was not queued to %s\n",
++		dev_dbg(dwc->dev, "request %p was not queued to %s\n",
+ 				request, ep->name);
+ 		ret = -EINVAL;
+ 		goto out0;

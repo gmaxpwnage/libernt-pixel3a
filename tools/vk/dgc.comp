@@ -1,0 +1,5 @@
+#version 450
+layout(local_size_x = 4) in;
+layout(push_constant) uniform Constants { uint First; uint Value; uint Kept; uint Number; };
+layout(binding = 0) buffer Data { uint Values[]; };
+void main() { Values[First * 16 + gl_GlobalInvocationID.x] += Value + Kept + (Number << 16) + (gl_NumWorkGroups.x << 24); }

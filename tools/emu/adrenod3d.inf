@@ -1,0 +1,7 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+HKLM,"SYSTEM\CurrentControlSet\Services\BasicRender","UserModeDriverName",0x00010000,"<>","adrenod3d.dll","adrenod3d.dll","softgpud3d12.dll"
+HKLM,"SYSTEM\CurrentControlSet\Services\BasicRender\Device0","UserModeDriverName",0x00010000,"<>","adrenod3d.dll","adrenod3d.dll","softgpud3d12.dll"
+HKLM,"SYSTEM\CurrentControlSet\Control\Class\{4D36E97D-E325-11CE-BFC1-08002BE10318}\BasicRender","UserModeDriverName",0x00010000,"<>","adrenod3d.dll","adrenod3d.dll","softgpud3d12.dll"

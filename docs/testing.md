@@ -1,0 +1,45 @@
+# Testing
+
+## On the phone, unattended
+
+```
+tools/auto-image.sh phone probe/test.iso tools/full-round.cmd
+tools/phone-auto.sh probe/test.iso new.log picture
+tools/compare.py old.log new.log
+```
+
+The phone has to be in fastboot. `phone-auto.sh` starts the image, waits until the script on it has restarted the phone, and fetches the log
+and pictures of the screen. The log lives in the memory that Android uses for crash logs, which survives a restart. It needs the second
+U-Boot image from [booting.md](booting.md).
+
+An image needs two things that the scripts do not build by themselves:
+
+- `toolchain/ramlog-release.sys`, the driver that writes the log and drives the watchdog:
+  `TREE=release tools/kmod.sh $PWD/toolchain/ramlog-release.sys $PWD/tools/ramlog/ramlog.c`
+- the in-tree test programs in `probe/`, from the build tree that `tools/configure-tests.sh` makes. `tools/full-tests.py` changes a test so
+  that it also runs the parts it skips on real hardware.
+
+Read a failure with `tools/failing.sh LOG TEST` and look up addresses with `tools/where.py`.
+
+## In the emulator
+
+`tools/qemu.sh` runs an image in an emulated ARM64 PC. `tools/emu/start-d3d.sh` and `tools/emu/vk.sh` add a stand-in GPU
+(`tools/emugpu/`): it runs the real driver code for buffers, queues and waits, but draws nothing. So the emulator finds crashes and wrong
+waits, and only the phone shows wrong pictures.
+
+## On the PC
+
+- Host tests in LiberNT: `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `opengl32.icd_loader`.
+- `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
+  packets.
+
+## Small programs
+
+| Program | Checks |
+|---|---|
+| `runtests.c` | runs each test of a test program in its own process and reports crashes with their place |
+| `adrenotest.c` | kernel driver alone, including programs that hang the GPU on purpose |
+| `vkcheck.c`, `dgccheck.c` | Vulkan, and commands that the GPU generates |
+| `vorder.c` | vertex order and winding of every primitive type |
+| `exitbusy.c` | programs that end while the GPU has their work queued |
+| `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

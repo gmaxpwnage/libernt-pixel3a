@@ -1,0 +1,9 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+HKLM,"SYSTEM\CurrentControlSet\Services\emugpu","ErrorControl",0x00010001,0x00000000
+HKLM,"SYSTEM\CurrentControlSet\Services\emugpu","ImagePath",0x00020000,"system32\drivers\emugpu.sys"
+HKLM,"SYSTEM\CurrentControlSet\Services\emugpu","Start",0x00010001,0x00000001
+HKLM,"SYSTEM\CurrentControlSet\Services\emugpu","Type",0x00010001,0x00000001
+HKLM,"SYSTEM\CurrentControlSet\Services\emugpu","Group",0x00000000,"Extended Base"
