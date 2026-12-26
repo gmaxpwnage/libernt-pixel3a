@@ -12,8 +12,9 @@ The system boots from RAM over USB. Nothing is written to the phone.
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
 | Cellular | LTE data over IPv4, text messages and calls over LTE, tested with the phone's own number only; nobody has listened to a call yet, see [docs/cellular.md](docs/cellular.md) |
+| Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
-| Internal storage, buttons, battery, camera | no drivers |
+| Internal storage, battery, camera | no drivers |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.

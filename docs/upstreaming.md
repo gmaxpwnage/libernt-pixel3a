@@ -30,7 +30,7 @@ new rule for flip chains.
 
 **The phone**
 
-6. `[QCOMDWC3]` and `[QCOMTOUCH]`
+6. `[QCOMDWC3]`, `[QCOMTOUCH]` and `[QCOMBTN]`
 7. `[SOFTGPU]`, `[QCOMADRENO]`, `[QCOMDPU]`, `[OPENGL32]`, `[MESA_GALLIUM]`, together with the Mesa commits that add the LiberNT render node.
    Fix the memory hole in [gpu.md](gpu.md#open) first.
 
@@ -55,7 +55,7 @@ new rule for flip chains.
 - **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
   `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not. The cellular code had Clang's analyzer on every file, and
   `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
-  host tests include.
+  host tests include. The button driver had both.
 - **Calls.** Someone has to listen to one, and to call the phone.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
@@ -75,6 +75,7 @@ For `sargo` on current master:
 | Wi-Fi drivers | build for arm64, debug; their host tests pass |
 | On the phone | starts, data, texts and calls work, Wi-Fi scans. Joining a Wi-Fi network and the test programs ran only on the older `master` |
 | Cellular commits | arm64 in debug and release build, their host tests pass; not built one by one |
+| Button driver | arm64 in debug and release build, all 34 input host tests pass; all three buttons work on the phone; not tried in the emulator |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
