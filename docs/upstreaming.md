@@ -6,12 +6,11 @@ meant to become one pull request.
 | Repository | Branch | Base | Tested |
 |---|---|---|---|
 | LiberNT fork | `sargo` | `master` of 26 December 2026 (`92673355f92`) | see "Checks" |
-| LiberNT fork | `sargo-round34` | `420ea40a` | on the phone, 398 of 430 test programs |
-| LiberNT fork | `sargo-wifi` | `sargo-round34` | Wi-Fi on the phone, see [wifi.md](wifi.md) |
-| libernt-mesa fork | `sargo` | `ros-dev` (`c740afc`) | on the phone, same round |
+| libernt-mesa fork | `sargo` | `ros-dev` (`c740afc`) | on the phone, with the older `master` below |
 
-`sargo` and `sargo-round34` hold the same changes. `sargo-wifi` adds the Wi-Fi commits, which still have to move to current master. In `sargo`, `DWM_DX_PUBLISH_R8G8B8A8` has a new value, because upstream now uses the old one,
-and `SetRotation` follows upstream's new rule for flip chains.
+The phone ran the same changes on an older `master` (`420ea40a`): 398 of 430 test programs passed, and Wi-Fi works as [wifi.md](wifi.md)
+describes. Since then `DWM_DX_PUBLISH_R8G8B8A8` got a new value, because upstream now uses the old one, and `SetRotation` follows upstream's
+new rule for flip chains.
 
 ## Suggested order
 
@@ -61,7 +60,8 @@ For `sargo` on current master:
 | Boot CD for i386, debug | builds without the test programs. With them, `dcomp_apitest` of upstream's master does not compile (stdcall on variadic functions in `surface_update.c` and `visual_input.c`); the tests that these commits change do. |
 | arm64 image in the emulator | reaches the desktop |
 | Host tests | 650 of 657 pass. The other seven, `mm_*_tsan*`, `cc_tsan.ntpin` and `cc_tsan.ntcopy`, stop in ThreadSanitizer itself ("can't find longjmp buf") on the PC that ran them. They cover code that these commits do not change. |
-| On the phone | **not run**; the phone ran `sargo-round34` |
+| Wi-Fi drivers | build for arm64, debug; their host tests pass |
+| On the phone | **not run**; the phone ran the changes on the older `master` |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
 Two gaps: Turnip cannot be built for LiberNT before the Mesa commit that adds its kernel layer, and the commits were not each linked or

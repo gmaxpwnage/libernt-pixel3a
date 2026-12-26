@@ -2,7 +2,8 @@
 
 The WCN3990 radio has its firmware inside the modem processor. So LiberNT first starts the modem, and then talks to the radio.
 
-The code is in the branch `sargo-wifi` of the LiberNT fork, on top of `sargo-round34`.
+The code is in the branch `sargo` of the LiberNT fork. The phone ran the same commits on an older `master`, not this
+branch yet.
 
 | Part | Does |
 |---|---|

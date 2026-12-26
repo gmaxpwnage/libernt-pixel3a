@@ -21,7 +21,7 @@ you don't trust.
 
 | Repository | Contents |
 |---|---|
-| [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic; Wi-Fi is in [`sargo-wifi`](https://github.com/gmaxpwnage/LiberNT/tree/sargo-wifi) |
+| [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic |
 | [libernt-mesa fork](https://github.com/gmaxpwnage/libernt-mesa/tree/sargo), branch `sargo` | freedreno (OpenGL, Direct3D 10/11) and Turnip (Vulkan) |
 | This one | documentation, U-Boot settings, build and test scripts |
 

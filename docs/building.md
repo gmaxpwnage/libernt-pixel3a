@@ -12,8 +12,7 @@ libernt-pixel3a/
   probe/                      images and test programs
 ```
 
-1. Clone the LiberNT fork: `git clone -b sargo https://github.com/gmaxpwnage/LiberNT.git libernt`. For the version that was tested on the
-   phone take the branch `sargo-round34`.
+1. Clone the LiberNT fork: `git clone -b sargo https://github.com/gmaxpwnage/LiberNT.git libernt`.
 2. Point its Mesa feed to the fork: copy `feeds.conf.default` to `feeds.conf`, change the line that starts with `src-git mesa` to
    `src-git mesa https://github.com/gmaxpwnage/libernt-mesa.git;sargo`, and run `scripts/feeds update mesa`. Upstream's Mesa does not have the drivers.
 3. Provide the toolchain that LiberNT's own documentation describes. The scripts look for it in `toolchain/`: CMake in `cmake/bin`,
