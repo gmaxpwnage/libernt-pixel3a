@@ -2,8 +2,8 @@
 
 The WCN3990 radio has its firmware inside the modem processor. So LiberNT first starts the modem, and then talks to the radio.
 
-The code is in the branch `sargo` of the LiberNT fork. The phone ran the same commits on an older `master`, not this
-branch yet.
+The code is in the branch `sargo` of the LiberNT fork. The phone ran the same commits on an older `master`; on
+this branch it only started the radio and scanned.
 
 | Part | Does |
 |---|---|
@@ -31,8 +31,8 @@ Not there yet: channels of 160 MHz, power saving, hidden networks, TKIP, WPA3, a
 
 ## Address
 
-The stock bootloader passes the phone's Wi-Fi address to U-Boot, in the device tree property `/chosen/cdt/cdb2/wlan_mac1`. `u-boot/sargo.patch`
-copies it to `local-mac-address` of the Wi-Fi node, where the driver looks for it. Without that patch the driver makes up a new address at
+The stock bootloader passes the phone's Wi-Fi address to U-Boot, in the device tree property `/chosen/cdt/cdb2/wlan_mac1`. The [U-Boot fork](https://github.com/gmaxpwnage/u-boot/tree/sargo)
+copies it to `local-mac-address` of the Wi-Fi node, where the driver looks for it. With another U-Boot the driver makes up a new address at
 each start.
 
 ## Firmware
@@ -45,12 +45,13 @@ The files come from your own phone while it runs rooted Android. Put them into o
 | `mba.mbn`, `modem.mdt`, `modem.b*`, `modemr.jsn`, `version.cfg` | modem partition |
 | `wlanmdsp.mbn` | the vendor's firmware folder |
 | `bdwlan.bin` | `bdwlan-sargo-<region>.bin`; the region is `ro.boot.hardware.radio.subtype`: 0 JPN, 1 ROW, 2 VZW, 3 USA |
+| `ipa_fws.*`, `adsp.*` | only for [cellular](cellular.md) |
 | `modem_fs1`, `modem_fs2`, `modem_fsg`, `modem_fsc` | copies of the partitions `modemst1`, `modemst2`, `fsg`, `fsc` |
 
 **The last four hold the IMEI and the radio calibration.** Never publish them or an image that contains them, and never write to those
 partitions. LiberNT works on the copies in memory and throws the modem's changes away.
 
-U-Boot has to describe the modem and the radio in its device tree: use `u-boot/sdm670-google-sargo-u-boot.dtsi` from this repository.
+U-Boot has to describe the modem and the radio in its device tree: use the [U-Boot fork](https://github.com/gmaxpwnage/u-boot/tree/sargo).
 
 ## Things that stop the phone
 

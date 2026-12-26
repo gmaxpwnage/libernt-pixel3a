@@ -29,7 +29,7 @@ waits, and only the phone shows wrong pictures.
 
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `opengl32.icd_loader`.
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `opengl32.icd_loader`.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
   packets.
 

@@ -6,9 +6,10 @@ The scripts expect this layout, with the forks checked out inside this repositor
 libernt-pixel3a/
   libernt/                    fork of LiberNT, branch sargo
   libernt/submodules/mesa/    fork of libernt-mesa, branch sargo
+  u-boot/src/                 fork of U-Boot, branch sargo, see booting.md
   toolchain/                  cmake/bin, ninja, llvm, venv, home (see below)
   device-dump/gpu/firmware/   files from your own phone
-  device-dump/modem-fw/       files from your own phone, for Wi-Fi
+  device-dump/modem-fw/       files from your own phone, for Wi-Fi and cellular
   probe/                      images and test programs
 ```
 
@@ -22,7 +23,7 @@ libernt-pixel3a/
 
 Two CMake options matter: `MESA_GALLIUM_FROM_SOURCE=ON` builds Mesa from the checkout, and `QCOM_ADRENO_FIRMWARE_DIR` names the firmware
 folder. Without the firmware the image builds, but the GPU driver does not start.
-`QCOM_MODEM_FIRMWARE_DIR` does the same for the modem and Wi-Fi, see [wifi.md](wifi.md). Never share an image that was built with it.
+`QCOM_MODEM_FIRMWARE_DIR` does the same for the modem and Wi-Fi, see [wifi.md](wifi.md) and [cellular.md](cellular.md). Never share an image that was built with it.
 
 Build the target `bootloadercd` after you add a driver or an INF. `bootcd` alone does not refresh the list of files that the image scripts read.
 

@@ -11,8 +11,8 @@ The system boots from RAM over USB. Nothing is written to the phone.
 | USB keyboard and mouse | work through a hub that has a charger plugged in; the phone does not supply 5 V |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
-| Modem | runs only as the host of the Wi-Fi firmware; no calls, no mobile data |
-| Internal storage, buttons, battery, audio, camera | no drivers |
+| Cellular | LTE data over IPv4, text messages and calls over LTE, tested with the phone's own number only; nobody has listened to a call yet, see [docs/cellular.md](docs/cellular.md) |
+| Internal storage, buttons, battery, camera, sound outside of calls | no drivers |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.
@@ -23,7 +23,8 @@ you don't trust.
 |---|---|
 | [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic |
 | [libernt-mesa fork](https://github.com/gmaxpwnage/libernt-mesa/tree/sargo), branch `sargo` | freedreno (OpenGL, Direct3D 10/11) and Turnip (Vulkan) |
-| This one | documentation, U-Boot settings, build and test scripts |
+| [U-Boot fork](https://github.com/gmaxpwnage/u-boot/tree/sargo), branch `sargo` | device tree, settings and fixes to start LiberNT from RAM |
+| This one | documentation, build and test scripts |
 
 [docs/upstreaming.md](docs/upstreaming.md) lists the commits by topic and what each still needs for a pull request.
 
@@ -33,6 +34,7 @@ you don't trust.
 - [Starting it on the phone](docs/booting.md)
 - [State of the GPU](docs/gpu.md)
 - [Wi-Fi](docs/wifi.md)
+- [Cellular](docs/cellular.md)
 - [Hardware notes](docs/hardware.md)
 - [Testing](docs/testing.md)
 - [Upstreaming](docs/upstreaming.md)
@@ -46,8 +48,8 @@ serial number, IMEI and radio calibration. `.gitignore` covers both; keep it tha
 ## AI assistance
 
 The code, tests and documents were written with Claude (Anthropic) in Claude Code and tested on a real phone. LiberNT asks for this to be
-said in pull requests and not in commit messages, so the commits of the two forks do not mention it.
+said in pull requests and not in commit messages, so the commits of the LiberNT and Mesa forks do not mention it.
 
 ## License
 
-GPL-2.0-or-later, see [LICENSE](LICENSE). The code in the two forks has the licenses of the files around it.
+GPL-2.0-or-later, see [LICENSE](LICENSE). The code in the forks has the licenses of the files around it.

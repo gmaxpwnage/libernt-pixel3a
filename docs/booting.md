@@ -8,20 +8,21 @@ stock bootloader -> U-Boot in a boot image -> EFI -> FreeLoader -> LiberNT
 
 ## U-Boot
 
-Base: `904d52b8cc8ae5e7983fc2a328a1fde200702c93` (v2027.01-rc5).
+The [fork](https://github.com/gmaxpwnage/u-boot/tree/sargo) has everything on the branch
+`sargo`, on top of v2027.01-rc5. It adds the pins of the touch controller, the PM660 GPIOs, the phone's Wi-Fi address, and a device tree
+that describes the modem, the audio processor and the radio.
 
-1. Apply `u-boot/sargo.patch`. It adds the pins of the touch controller, the PM660 GPIOs and the phone's Wi-Fi address.
-2. Copy `sargo-probe.config` and `sargo-probe.env` to `board/qualcomm/`, and the `.dtsi` to `arch/arm/dts/`.
-3. Build, with `CROSS_COMPILE` set to an aarch64 compiler:
+1. Clone it: `git clone --depth 20 -b sargo https://github.com/gmaxpwnage/u-boot.git u-boot/src`, and go to `u-boot/src`.
+2. Build, with `CROSS_COMPILE` set to an aarch64 compiler:
    ```
    make qcom_defconfig google-pixel.config qcom-phone.config sargo-probe.config
    make DEVICE_TREE=qcom/sdm670-google-sargo u-boot.bin
    ```
-4. Save the device tree from your phone's own boot image as `probe/stock0.dtb`. The stock bootloader refuses images that carry the
+3. Save the device tree from your phone's own boot image as `probe/stock0.dtb`. The stock bootloader refuses images that carry the
    mainline one ("Error verifying the received boot.img: Invalid Parameter").
-5. Run `tools/mkboot.sh u-boot.bin probe/uboot-ram.img`.
+4. Go back and run `tools/mkboot.sh u-boot/src/u-boot.bin probe/uboot-ram.img`.
 
-For unattended tests build a second image, `probe/uboot-ramtest.img`, with `log-readout.patch` and `log-readout.config` on top. It lets
+For unattended tests build a second image, `probe/uboot-ramtest.img`, with `sargo-log-readout.config` added to the first `make`. It lets
 `fastboot get_staged` read the log that the last run left in memory. `debug-sargo.config` turns on early messages on the serial port.
 
 ## LiberNT

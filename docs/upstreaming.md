@@ -7,6 +7,7 @@ meant to become one pull request.
 |---|---|---|---|
 | LiberNT fork | `sargo` | `master` of 26 December 2026 (`92673355f92`) | see "Checks" |
 | libernt-mesa fork | `sargo` | `ros-dev` (`c740afc`) | on the phone, with the older `master` below |
+| U-Boot fork | `sargo` | v2027.01-rc5 (`904d52b8cc8a`) | on the phone; needed to start LiberNT, not prepared for U-Boot's own mailing list |
 
 The phone ran the same changes on an older `master` (`420ea40a`): 398 of 430 test programs passed, and Wi-Fi works as [wifi.md](wifi.md)
 describes. Since then `DWM_DX_PUBLISH_R8G8B8A8` got a new value, because upstream now uses the old one, and `SetRotation` follows upstream's
@@ -37,6 +38,10 @@ new rule for flip chains.
 
 8. `[HAL]` interrupts per device tree node, `[QCMODEM]` and `[QCOMWLAN]`, after the device tree support
 
+**Cellular**
+
+9. `[FDTDRV][QCOMWLAN]`, `[QCMODEM]` data, texts and calls, `[QCOMCELL]` and `[PHONE]`, after Wi-Fi
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -44,7 +49,9 @@ new rule for flip chains.
 - **Guards in Wine code.** Changes to third-party code belong under `#ifdef __LIBERNT__` with the original in `#else`. The vkd3d changes do
   not have that yet.
 - **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
-  `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not.
+  `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not. The cellular code had Clang's analyzer on every file, and
+  `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT.
+- **Calls.** Someone has to listen to one, and to call the phone.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
 - **A line about AI** in the pull request, not in the commit.
@@ -61,7 +68,8 @@ For `sargo` on current master:
 | arm64 image in the emulator | reaches the desktop |
 | Host tests | 650 of 657 pass. The other seven, `mm_*_tsan*`, `cc_tsan.ntpin` and `cc_tsan.ntcopy`, stop in ThreadSanitizer itself ("can't find longjmp buf") on the PC that ran them. They cover code that these commits do not change. |
 | Wi-Fi drivers | build for arm64, debug; their host tests pass |
-| On the phone | **not run**; the phone ran the changes on the older `master` |
+| On the phone | starts, data, texts and calls work, Wi-Fi scans. Joining a Wi-Fi network and the test programs ran only on the older `master` |
+| Cellular commits | arm64 in debug and release build, their host tests pass; not built one by one |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
 Two gaps: Turnip cannot be built for LiberNT before the Mesa commit that adds its kernel layer, and the commits were not each linked or

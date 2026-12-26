@@ -16,7 +16,10 @@
 | Clocks and regulators | GCC, RPMh | none; LiberNT keeps what U-Boot left on |
 | Modem | 4080000, status 4180000, SPI 266, 449, 451; memory 8b000000 to 94800000; shared memory 86000000 | `drivers/bus/qcmodem` |
 | Wi-Fi | WCN3990 at 18800000, SPI 414 to 425, firmware memory 94d00000, stream 40 of the system SMMU | `drivers/network/dd/qcomwlan` |
-| SMMU of the system | 15000000 | none; the mappings of U-Boot stay in place, the Wi-Fi driver opens its own stream |
+| SMMU of the system | 15000000 | none; the mappings of U-Boot stay in place, the Wi-Fi and cellular drivers open their own streams |
+| Packet engine | IPA 3.5.1 at 1e40000, GSI 1e04000, SPI 311 and 432, streams 720 to 722 of the system SMMU | `drivers/bus/qcmodem`, `drivers/network/dd/qcomcell` |
+| Audio processor | PAS 1, memory 95800000, SPI 170 and 172 | `drivers/bus/qcmodem`, for calls only |
+| Call sound | CS35L36 amplifiers (40 earpiece, 41 loudspeaker) and RT5514 microphone converter (57) on GENI I2C a88000 | `drivers/bus/qcmodem`; the loudspeaker stays off |
 
 LiberNT builds its ACPI tables from the device tree that the firmware hands over (`bootloader/uefi/fdtacpi.c`) and lists device tree nodes
 as `FDT\<compatible>`, so there is no ACPI written by hand.
