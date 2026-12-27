@@ -20,7 +20,7 @@ Tested on one phone in one network, on 26 December 2026.
 | Data | address, name server, HTTP download of 255 KB. IPv4 only |
 | Text messages | to and from the phone's own number, also in two parts, also during a call |
 | Calls | to the phone's own number: ring, active, end; two in a row |
-| Sound of a call | set up without errors; **nobody has listened yet** |
+| Sound of a call | the other side heard nothing until 27 December 2026, because the microphone had no supply. With the fix, live sound from the microphone was recorded on its way to the modem during a call; **nobody has confirmed it by ear yet** |
 
 Not tested: **emergency calls**, incoming calls, answering, texts from other phones, other networks, a lost connection.
 
@@ -47,6 +47,8 @@ phonectl status
 
 ## Facts
 
+- The microphone's supply (power chip block 3f1) gives no voltage until the master bias is on (register 46, bits 4 and 5), although its own register
+  says that it is on. After that the microphone gives about 100 ms of loud noise, so the driver keeps it muted for the first 80 ms.
 - The modem crashes when a call rings and the audio processor does not run, so the driver refuses to dial until it does.
 - The audio processor stops after 10 seconds unless the registry service names `tms/pdr_enabled` for it.
 - The modem crashes when it gets a failure as the answer to a request to service 49 (packet engine).

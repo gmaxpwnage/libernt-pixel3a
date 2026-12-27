@@ -62,7 +62,7 @@ new rule for flip chains.
   `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
   host tests include. The button driver had both. The storage
   commits had none.
-- **Calls.** Someone has to listen to one, and to call the phone.
+- **Calls.** Someone has to confirm by ear that both sides hear each other, and to call the phone.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
 - **A line about AI** in the pull request, not in the commit.
@@ -83,6 +83,7 @@ For `sargo` on current master:
 | Cellular commits | arm64 in debug and release build, their host tests pass; not built one by one |
 | Button driver | arm64 in debug and release build, all 34 input host tests pass; all three buttons work on the phone; not tried in the emulator |
 | Storage commits | arm64 in debug and release build; their files compile for amd64, which was not linked. Their host tests pass. On the phone: it starts from the storage, and the registry survived five power losses in a row; not tried in the emulator |
+| Call microphone fix | arm64 in debug and release build; its host test fails on the old driver and passes with the fix. Clang's analyzer on the driver file and `-fanalyzer` through the host test found nothing; cppcheck and clang-tidy were not run |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
