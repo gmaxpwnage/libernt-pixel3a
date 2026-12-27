@@ -20,7 +20,7 @@ Tested on one phone in one network, on 26 December 2026.
 | Data | address, name server, HTTP download of 255 KB. IPv4 only |
 | Text messages | to and from the phone's own number, also in two parts, also during a call |
 | Calls | to the phone's own number: ring, active, end; two in a row |
-| Sound of a call | the other side heard nothing until 27 December 2026, because the microphone had no supply. With the fix, live sound from the microphone was recorded on its way to the modem during a call; **nobody has confirmed it by ear yet** |
+| Sound of a call | the other side heard nothing until 27 December 2026, because the microphone had no supply. With the fix, the microphone works: a person tested it in a call on the installed system that day |
 
 Not tested: **emergency calls**, incoming calls, answering, texts from other phones, other networks, a lost connection.
 
