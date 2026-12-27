@@ -21,6 +21,16 @@ An image needs two things that the scripts do not build by themselves:
 
 Read a failure with `tools/failing.sh LOG TEST` and look up addresses with `tools/where.py`.
 
+## Starting from the storage
+
+`tools/phone-onboard.sh NAME` starts the LiberNT in slot B with the test U-Boot from RAM and fetches its log to `logs/emmc/`. Build the
+installation with a script that ends in a restart:
+
+- `SCRIPT=$PWD/tools/phone-emmcboot.cmd MORE=emmccheck tools/install-image.sh OUT` checks the storage and shuts down normally.
+- `tools/phone-emmccrash.cmd` writes to the registry and then resets the phone at once, as a power loss does.
+
+**Never end a script on installed LiberNT with `runtests -restart`** unless you mean a power loss: it loses what is not written yet.
+
 ## In the emulator
 
 `tools/qemu.sh` runs an image in an emulated ARM64 PC. `tools/emu/start-d3d.sh` and `tools/emu/vk.sh` add a stand-in GPU
@@ -29,7 +39,9 @@ waits, and only the phone shows wrong pictures.
 
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`.
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+  `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
+- `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
   packets.
 
@@ -41,5 +53,6 @@ waits, and only the phone shows wrong pictures.
 | `adrenotest.c` | kernel driver alone, including programs that hang the GPU on purpose |
 | `vkcheck.c`, `dgccheck.c` | Vulkan, and commands that the GPU generates |
 | `vorder.c` | vertex order and winding of every primitive type |
+| `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

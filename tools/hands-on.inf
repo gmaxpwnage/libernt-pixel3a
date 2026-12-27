@@ -1,0 +1,6 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+; A crash keeps its blue screen instead of restarting the phone
+HKLM,"SYSTEM\CurrentControlSet\Control\CrashControl","AutoReboot",0x00010001,0

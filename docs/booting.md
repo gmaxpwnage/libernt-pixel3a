@@ -1,6 +1,7 @@
 # Starting it on the phone
 
-You need an unlocked bootloader, `adb`, `fastboot`, `mkbootimg` and `lz4`. Everything runs from RAM; a restart brings Android back.
+You need an unlocked bootloader, `adb`, `fastboot`, `mkbootimg` and `lz4`. Everything on this page runs from RAM; a restart brings
+Android back. To install LiberNT on the phone, see [storage.md](storage.md).
 
 ```
 stock bootloader -> U-Boot in a boot image -> EFI -> FreeLoader -> LiberNT
@@ -39,6 +40,8 @@ the pins.
 
 ## Known traps
 
+- When slot B is active and has no starts left, the stock bootloader does not run a U-Boot from RAM either and comes back at once.
+  `fastboot set_active b` gives it three more.
 - fastboot commands to U-Boot can be 64 characters long at most.
 - The phone has one USB-C port. fastboot, the serial port and a USB hub exclude each other.
 - The serial port (SBU pins, 115200 baud) is clean in the boot ROM and stock bootloader but garbled from LiberNT. The cause is unknown.

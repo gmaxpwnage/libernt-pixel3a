@@ -1,7 +1,8 @@
 # LiberNT on the Google Pixel 3a
 
 Notes and tools for running [LiberNT](https://github.com/LiberNT/LiberNT) on the Pixel 3a ("sargo", Snapdragon 670).
-The system boots from RAM over USB. Nothing is written to the phone.
+The system starts from RAM over USB, which writes nothing to the phone, or from the internal storage next to Android, see
+[docs/storage.md](docs/storage.md).
 
 | Part | State |
 |---|---|
@@ -14,7 +15,8 @@ The system boots from RAM over USB. Nothing is written to the phone.
 | Cellular | LTE data over IPv4, text messages and calls over LTE, tested with the phone's own number only; nobody has listened to a call yet, see [docs/cellular.md](docs/cellular.md) |
 | Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
-| Internal storage, battery, camera | no drivers |
+| Internal storage | works, about 40 MB/s; LiberNT can be installed in slot B and start without a computer, see [docs/storage.md](docs/storage.md) |
+| Battery, camera | no drivers |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.
@@ -25,7 +27,7 @@ you don't trust.
 |---|---|
 | [LiberNT fork](https://github.com/gmaxpwnage/LiberNT/tree/sargo), branch `sargo` | drivers and fixes, one commit per topic |
 | [libernt-mesa fork](https://github.com/gmaxpwnage/libernt-mesa/tree/sargo), branch `sargo` | freedreno (OpenGL, Direct3D 10/11) and Turnip (Vulkan) |
-| [U-Boot fork](https://github.com/gmaxpwnage/u-boot/tree/sargo), branch `sargo` | device tree, settings and fixes to start LiberNT from RAM |
+| [U-Boot fork](https://github.com/gmaxpwnage/u-boot/tree/sargo), branch `sargo` | device tree, settings and fixes to start LiberNT from RAM or from the storage |
 | This one | documentation, build and test scripts |
 
 [docs/upstreaming.md](docs/upstreaming.md) lists the commits by topic and what each still needs for a pull request.
@@ -34,6 +36,7 @@ you don't trust.
 
 - [Building](docs/building.md)
 - [Starting it on the phone](docs/booting.md)
+- [Internal storage](docs/storage.md)
 - [State of the GPU](docs/gpu.md)
 - [Wi-Fi](docs/wifi.md)
 - [Cellular](docs/cellular.md)

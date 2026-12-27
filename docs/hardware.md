@@ -12,7 +12,7 @@
 | USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3` |
 | Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls |
 | Buttons | Behind the SPMI arbiter c440000 (v5, SPI 481). Power and volume down: PM660 block 0x008, bits 0 and 1, channel 7. Volume up: PM660L GPIO 7, block 0x2c6, active low, channel 146 | `drivers/input/qcombtn`, see [Buttons](#buttons) |
-| eMMC | SDHCI-MSM v5 7c4000, SPI 641 | none; the SD core lacks Qualcomm's part |
+| eMMC | SDHCI-MSM v5 7c4000, SPI 641 | `drivers/bus/sd/qcom.c`, see [storage.md](storage.md#driver) |
 | Pins | TLMM 3400000 | none |
 | Clocks and regulators | GCC, RPMh | none; LiberNT keeps what U-Boot left on |
 | Modem | 4080000, status 4180000, SPI 266, 449, 451; memory 8b000000 to 94800000; shared memory 86000000 | `drivers/bus/qcmodem` |
