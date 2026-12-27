@@ -39,7 +39,7 @@ waits, and only the phone shows wrong pictures.
 
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `qcomcam.convert`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
   `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
 - `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
@@ -53,6 +53,7 @@ waits, and only the phone shows wrong pictures.
 | `adrenotest.c` | kernel driver alone, including programs that hang the GPU on purpose |
 | `vkcheck.c`, `dgccheck.c` | Vulkan, and commands that the GPU generates |
 | `vorder.c` | vertex order and winding of every primitive type |
+| `camtest.c` | cameras through Media Foundation: sizes, frame rate, brightness and many starts in a row; `phone-camera.cmd` runs it with `MORE=camtest tools/auto-image.sh`. **Its log holds small pictures of what the cameras saw.** |
 | `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

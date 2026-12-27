@@ -51,6 +51,11 @@ new rule for flip chains.
 11. `[NTOS:CM]` locks for a recovered hive and `[MOUNTMGR]` letter of the boot volume. Both are useful to everyone and need nothing else.
 12. `[SDBUS]`, after the device tree support
 
+**Cameras**
+
+13. `[KS]` interfaces of a filter factory, `[CAMERA]` menu and `[IMAGE]` shortcut. All three are useful to everyone and need nothing else.
+14. `[QCOMSPMI]` and `[QCOMCAM]`, after the buttons
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -60,7 +65,8 @@ new rule for flip chains.
 - **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
   `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not. The cellular code had Clang's analyzer on every file, and
   `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
-  host tests include. The button driver had both. The storage
+  host tests include. The button driver had both. The camera
+  commits had Clang's analyzer on every C file, and `-fanalyzer` on what their host tests include. The storage
   commits had none.
 - **Calls.** Someone has to call the phone. The microphone was tested by a person in a call; the sound of the earpiece has no recorded test.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
@@ -84,6 +90,7 @@ For `sargo` on current master:
 | Button driver | arm64 in debug and release build, all 34 input host tests pass; all three buttons work on the phone; not tried in the emulator |
 | Storage commits | arm64 in debug and release build; their files compile for amd64, which was not linked. Their host tests pass. On the phone: it starts from the storage, and the registry survived five power losses in a row; not tried in the emulator |
 | Call microphone fix | arm64 in debug and release build; its host test fails on the old driver and passes with the fix. Clang's analyzer on the driver file and `-fanalyzer` through the host test found nothing; cppcheck and clang-tidy were not run. A person tested it in a call on the phone |
+| Camera commits | arm64 in debug and release build; the Camera app compiles for amd64 and i386, which were not linked. Their host tests pass. Four of eight sizes, both cameras at once and 120 starts in a row on the phone; a person checked the Camera app. cppcheck and clang-tidy were not run; not tried in the emulator |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

@@ -61,6 +61,19 @@ A person listened to it on 26 December 2026: the system's sounds play and the vo
 - The amplifier turns off 3 seconds after the last sound.
 - Not there: recording, the earpiece as a second channel, the loudspeaker during a call, sound when the modem does not start.
 
+## Cameras
+
+`qcomcam` drives the rear (IMX363) and the front (IMX355) camera and offers each as a Kernel Streaming capture filter with NV12 pictures, so Media Foundation programs find them. The Camera app is in the Start menu and has a menu to choose between them.
+
+- Rear: 1512x2016, 1080x1920, 720x960, 480x640. Front: 1232x1640, 1080x1440, 600x800, 480x640. All at 30 frames per second.
+- Both sensors combine two by two pixels, so the full 12 and 8 megapixels are not available. The image processor of the chip is not used: the driver makes the colours, exposure and white balance on the CPU.
+- Tested on the phone on 27 December 2026: 720x960, 1512x2016, 600x800 and 1232x1640, both cameras at once, and 120 starts in a row.
+- A person checked that the pictures are upright on both. The driver turns them itself, the rear by 270 and the front by 90 degrees clockwise.
+- The driver only starts on this phone, because the wiring is in the code.
+- Some starts showed no camera at all. That was a bug in LiberNT's streaming library, fixed in the `[KS]` commit.
+- Once a supply of the camera did not switch on. The cause is not known; the drivers now repeat such a command and log `qcomspmi: command`.
+- Missing: focus and image stabilisation of the rear camera, camera controls, still pictures, flicker avoidance, suspend.
+
 ## Battery
 
 `qcombatt` reports the battery through LiberNT's own battery class, so the tray, Power Options and `GetSystemPowerStatus` need nothing extra. It reads the fuel gauge (blocks 0x040, 0x041, 0x044 of the PM660) and the charger (0x010, 0x013, 0x016). `qcomspmi` holds the arbiter code that it shares with `qcombtn`.
