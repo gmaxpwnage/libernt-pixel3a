@@ -5,7 +5,7 @@ LTE data, text messages and calls. Everything runs from RAM, like the rest: noth
 | Part | Does |
 |---|---|
 | `drivers/bus/qcmodem` | packet engine, services of the modem, audio processor, earpiece amplifier and microphone |
-| `drivers/network/dd/qcomcell` | network adapter: looks like Ethernet, answers ARP and DHCP itself |
+| `drivers/network/dd/qcomcell` | mobile broadband adapter (Windows WWAN interface 2.0) with emulated Ethernet frames, answers ARP and DHCP itself |
 | `base/applications/phone` | `phone.exe` (Start menu, Phone) and `phonectl.exe` for scripts |
 | `submodules/host-tests/qcomcell`, `phone` | tests that run on the PC |
 
