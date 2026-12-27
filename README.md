@@ -16,7 +16,8 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
 | Internal storage | works, about 40 MB/s; LiberNT can be installed in slot B and start without a computer, see [docs/storage.md](docs/storage.md) |
-| Battery, camera | no drivers |
+| Battery | charge, voltage, power, temperature and external power are reported, also with the cable out; shuts down on a low, empty or overheated battery; charging below 100% is not yet tried, see [docs/hardware.md](docs/hardware.md#battery) |
+| Camera | no driver |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.

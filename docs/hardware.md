@@ -60,3 +60,26 @@ A person listened to it on 26 December 2026: the system's sounds play and the vo
 - A call has priority. Programs that play go on in silence, at the normal pace.
 - The amplifier turns off 3 seconds after the last sound.
 - Not there: recording, the earpiece as a second channel, the loudspeaker during a call, sound when the modem does not start.
+
+## Battery
+
+`qcombatt` reports the battery through LiberNT's own battery class, so the tray, Power Options and `GetSystemPowerStatus` need nothing extra. It reads the fuel gauge (blocks 0x040, 0x041, 0x044 of the PM660) and the charger (0x010, 0x013, 0x016). `qcomspmi` holds the arbiter code that it shares with `qcombtn`.
+
+- Tested on the phone on 27 December 2026 with a full battery, on a USB port and with the cable pulled and put back. On battery it reported about 1.3 W. Not tested: charging below 100%.
+- The firmware leaves a limit of 500 mA on a USB port, so the battery can drain under load. That is reported as discharging on external power.
+
+What protects the battery:
+
+| Protection | Where | Behaviour |
+|---|---|---|
+| Critical level | LiberNT kernel, as Windows documents it | At 5% (or the battery's own level if higher) the critical battery action runs. The default is hibernate; the phone cannot, so it shuts down, and programs may save first. `powercfg` settings `BATLEVELCRIT` and `BATACTIONCRIT` change it. |
+| Empty battery | `qcombatt` | 3.3 V or a gauge at 0%, four readings in a row, is reported as `BATTERY_CRITICAL`. The same action runs at once, and programs cannot hold it up. |
+| Last voltage | `qcombatt` | At 3.1 V the phone turns off even if the action is "do nothing". On a PC the firmware does this. |
+| Overheating | thermal zone of `qcombatt` | The kernel shuts down at 68 °C, as Android does. |
+| Charge limits | `qcombatt` | Android's table of current and voltage by temperature. No charging at 0 °C and below or at 55 °C and above, or when the battery cannot be read for a minute. The firmware's limits (2 A, 4.395 V) are never exceeded. |
+| Battery defender | `qcombatt` | After 6 hours at 4.27 V and 35 °C the phone drains to 80% and stays there until it cools or is unplugged. |
+
+- The firmware's charger settings come back at shutdown and when the driver stops.
+- Tested on the phone with test builds that cut the supply, raised the voltage limit or faked a hot battery, and that restart where the real one turns off. A real low battery, a real power-off from it, the 3.1 V limit, the charge limits during a charge, and the defender are tested only against a model of the chips.
+- Missing compared with Android: slowing the processor at a low voltage or high current, the USB port's temperature monitor, and the watchdog that restarts a frozen system. While the system is frozen nothing above runs, and only the chip's own limits are left.
+- The gauge works with a battery profile that Android loads. The driver logs when the profile is missing; the charge level is then a guess.
