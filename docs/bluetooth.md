@@ -80,6 +80,18 @@ Pairing persistence across an installed reboot remains untested.
 The firmware download takes about 17 seconds at 115200 baud. The driver does it in the background since 28 December 2026,
 because it held up the start of the whole system before. Bluetooth is ready about 20 seconds after the start.
 
+Until 28 December 2026 the radio often did not come up: 4 of 8 starts ended with `qcah4: transport start c0000186`, and Bluetooth was missing until
+the next restart. The controller may send its debug log between the answers to the first commands, as data packets with the handle 2edc. The driver
+took them for an error, and it read so slowly that two long ones used up the second it waited for an answer (`c00000b5`). Both are fixed:
+sixteen starts in a row from RAM brought up the radio.
+
+Still to do:
+
+- A start that fails for another reason is not repeated. Bluetooth is then missing until the next restart.
+- The link stays at 115200 baud, which makes the firmware download slow.
+- There is no audio over SCO, so headsets do not work for calls.
+- Pairing after a restart of an installed system is not tested.
+
 The WCN3990 supplies are shared with Wi-Fi. The driver leaves those supplies enabled, powers down the Bluetooth UART
 on D0 exit and releases the clock bits it added. It keeps the transmit side awake during D0. The transport polls at
 115200 baud and has no SCO audio support.

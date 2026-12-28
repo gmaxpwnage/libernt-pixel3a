@@ -9,10 +9,10 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Boot, 8 CPU cores, timer, interrupts | works |
 | Screen | works, with vertical sync from the display hardware |
 | Touch | works, one finger as a mouse |
-| USB keyboard and mouse | work through a hub that has a charger plugged in; the phone does not supply 5 V |
+| USB-C dock, keyboard, mouse, storage | work with and without a charger in the dock; the phone supplies 5 V when the dock has none. No HDMI and no Ethernet from the dock, see [docs/hardware.md](docs/hardware.md#usb-c-port-and-docks) |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
-| Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing worked in a RAM session; on the installed system the radio starts in the background, about 20 seconds after the start, see [docs/bluetooth.md](docs/bluetooth.md) |
+| Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing worked in a RAM session; the radio starts in the background, about 20 seconds after the start, and came up in sixteen of sixteen starts from RAM; no audio for calls, see [docs/bluetooth.md](docs/bluetooth.md) |
 | Cellular | LTE data over IPv4, text messages and calls over LTE, the microphone works in a call, see [docs/cellular.md](docs/cellular.md) |
 | Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
@@ -41,6 +41,7 @@ you don't trust.
 - [Internal storage](docs/storage.md)
 - [State of the GPU](docs/gpu.md)
 - [Wi-Fi](docs/wifi.md)
+- [Bluetooth](docs/bluetooth.md)
 - [Cellular](docs/cellular.md)
 - [Hardware notes](docs/hardware.md)
 - [Testing](docs/testing.md)

@@ -9,7 +9,7 @@
 | Debug UART | GENI a90000, SPI 357, on the SBU pins | output garbled |
 | Display | DPU ae01000, 1080x2220 command-mode panel, firmware picture at 9c000000 | `drivers/directx/qcomdpu` |
 | GPU | Adreno 615 v2 (6.1.5.1), 5000000; GMU 506a000; clocks 5090000; its own SMMU 5040000 | `drivers/directx/qcomadreno` |
-| USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3` |
+| USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3`; the port's role and 5 V are in `qcombatt`, see [USB-C port and docks](#usb-c-port-and-docks) |
 | Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls |
 | Buttons | Behind the SPMI arbiter c440000 (v5, SPI 481). Power and volume down: PM660 block 0x008, bits 0 and 1, channel 7. Volume up: PM660L GPIO 7, block 0x2c6, active low, channel 146 | `drivers/input/qcombtn`, see [Buttons](#buttons) |
 | eMMC | SDHCI-MSM v5 7c4000, SPI 641 | `drivers/bus/sd/qcom.c`, see [storage.md](storage.md#driver) |
@@ -76,7 +76,7 @@ A person listened to it on 26 December 2026: the system's sounds play and the vo
 
 ## Battery
 
-`qcombatt` reports the battery through LiberNT's own battery class, so the tray, Power Options and `GetSystemPowerStatus` need nothing extra. It reads the fuel gauge (blocks 0x040, 0x041, 0x044 of the PM660) and the charger (0x010, 0x013, 0x016). `qcomspmi` holds the arbiter code that it shares with `qcombtn`.
+`qcombatt` reports the battery through LiberNT's own battery class, so the tray, Power Options and `GetSystemPowerStatus` need nothing extra. It reads the fuel gauge (blocks 0x040, 0x041, 0x044 of the PM660) and the charger (0x010, 0x013, 0x016), and it runs the [USB-C port](#usb-c-port-and-docks). `qcomspmi` holds the arbiter code that it shares with `qcombtn`.
 
 - Tested on the phone on 27 December 2026 with a full battery, on a USB port and with the cable pulled and put back. On battery it reported about 1.3 W. Not tested: charging below 100%.
 - The firmware leaves a limit of 500 mA on a USB port, so the battery can drain under load. That is reported as discharging on external power.
@@ -96,3 +96,35 @@ What protects the battery:
 - Tested on the phone with test builds that cut the supply, raised the voltage limit or faked a hot battery, and that restart where the real one turns off. A real low battery, a real power-off from it, the 3.1 V limit, the charge limits during a charge, and the defender are tested only against a model of the chips.
 - Missing compared with Android: slowing the processor at a low voltage or high current, the USB port's temperature monitor, and the watchdog that restarts a frozen system. While the system is frozen nothing above runs, and only the chip's own limits are left.
 - The gauge works with a battery profile that Android loads. The driver logs when the profile is missing; the charge level is then a guess.
+
+## USB-C port and docks
+
+`qcombatt` also decides whether the port takes or gives power, because the charger, the 5 V converter and the port share blocks of the PM660
+(0x010, 0x011, 0x013, 0x014, 0x016).
+
+- The port tries to take power first. If the other side has none, the phone supplies 5 V, with a limit of 1.5 A.
+- The converter starts at a limit of 250 mA and goes up in steps, because a dock draws a lot at the moment it is plugged in.
+- After too much current the 5 V stays off until the device is unplugged. It also goes off when the battery is empty.
+- At shutdown the port gets the firmware's settings back.
+
+Tested by a person on 28 December 2026 with one dock (VIA hub 2109:2817), in RAM sessions with test builds that also wrote extra log lines:
+
+| Step | Result |
+|---|---|
+| Dock without a charger | mouse, keyboard, USB stick and SD card work; the phone used 1.6 to 1.7 W instead of 0.9 W |
+| Dock with a charger | the phone runs on the dock's power |
+| Charger pulled out of the dock | the phone takes over; the devices drop out and are back after about 5 to 10 seconds |
+| Dock unplugged and plugged in again, twice | all devices come back |
+
+Removing the dock used to leave USB dead until a restart. With nothing connected the xHCI controller stops its frame counter, and `usbport` waited
+for the next frame before it finished removing a device. That was a bug in LiberNT's shared USB code, fixed in the `[USBPORT]` commit.
+
+What does not work, and what is still to do:
+
+- **A charger plugged into a dock that is already in use does not take over.** The phone goes on supplying power until the dock is plugged in again. Swapping
+  the roles needs USB Power Delivery, which LiberNT does not have.
+- **HDMI.** Google's board files for this phone limit the port to USB 2.0 and switch the DisplayPort part of the chip off, so DisplayPort over USB-C is
+  very likely impossible. No circuit diagram was seen. An adapter that sends the picture as USB data (DisplayLink) would need a new driver.
+- **Ethernet of the dock.** The ASIX AX88179A (0B95:1790) has no driver; `usbasix` covers only the AX88772B.
+- **Installed systems** need the new `qcombatt.sys` and `usbport.sys`, and `qcah4.sys` for the Bluetooth fix of the same day; an update of the test phone's own installation is still to be done.
+- Not tested: charging the battery from the dock (the charger chip held off at about 89%), too much current on the real phone, other docks, long use.

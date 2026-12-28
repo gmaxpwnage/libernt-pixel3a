@@ -43,7 +43,7 @@ the pins.
 - When slot B is active and has no starts left, the stock bootloader does not run a U-Boot from RAM either and comes back at once.
   `fastboot set_active b` gives it three more.
 - fastboot commands to U-Boot can be 64 characters long at most.
-- The phone has one USB-C port. fastboot, the serial port and a USB hub exclude each other.
+- The phone has one USB-C port. fastboot, the serial port and a USB hub or dock exclude each other.
 - The serial port (SBU pins, 115200 baud) is clean in the boot ROM and stock bootloader but garbled from LiberNT. The cause is unknown.
 - A weak cable or port drops the link while the image is sent. Try another port first.
 - With `DEBUGPORT=SCREEN` drawing depends on the clock, so the last line shown is not always where the kernel stopped.
