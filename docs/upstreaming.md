@@ -56,6 +56,15 @@ new rule for flip chains.
 13. `[KS]` interfaces of a filter factory, `[CAMERA]` menu and `[IMAGE]` shortcut. All three are useful to everyone and need nothing else.
 14. `[QCOMSPMI]` and `[QCOMCAM]`, after the buttons
 
+**Bluetooth**
+
+15. `[QCAH4]`, both commits, after cellular
+
+**Wrong data after a read**
+
+16. `[HAL] Drop the stale cache lines of the first page of a device read`. It concerns every ARM64 device without coherent DMA, needs nothing
+    else and should go first.
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -91,6 +100,7 @@ For `sargo` on current master:
 | Storage commits | arm64 in debug and release build; their files compile for amd64, which was not linked. Their host tests pass. On the phone: it starts from the storage, and the registry survived five power losses in a row; not tried in the emulator |
 | Call microphone fix | arm64 in debug and release build; its host test fails on the old driver and passes with the fix. Clang's analyzer on the driver file and `-fanalyzer` through the host test found nothing; cppcheck and clang-tidy were not run. A person tested it in a call on the phone |
 | Camera commits | arm64 in debug and release build; the Camera app compiles for amd64 and i386, which were not linked. Their host tests pass. Four of eight sizes, both cameras at once and 120 starts in a row on the phone; a person checked the Camera app. cppcheck and clang-tidy were not run; not tried in the emulator |
+| Commit for the first page of a read, background start of Bluetooth | arm64 in debug and release build; each host test fails on the old code and passes with the fix, also with the address and undefined behavior sanitizers. cppcheck found nothing in either file; `-fanalyzer` ran through the host tests only. Twenty starts in a row on the phone from the storage, the last three with both cameras; not tried in the emulator |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

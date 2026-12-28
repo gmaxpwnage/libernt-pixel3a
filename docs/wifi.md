@@ -59,6 +59,12 @@ U-Boot has to describe the modem and the radio in its device tree: use the [U-Bo
 - Reading the first registers of the system's SMMU (one of 15000000 + 0, 40, 44, 48, 54).
 - Giving the radio a buffer before its SMMU stream is open.
 
+## When the modem refuses its firmware
+
+`qcmodem: the boot program stopped, status ffffffed instead of 4` in `C:\lastboot.log` means that the firmware in memory does not match its
+hashes. Then there is no Wi-Fi and no cellular until the next start. On 27 December 2026 the files were intact and the memory was wrong,
+because of the [stale cache lines](storage.md#wrong-data-after-a-read) in the kernel. Update `ntoskrnl.exe` if you see it.
+
 ## Order that the firmware needs
 
 1. Shared memory item 134 (Google's board information) before the modem starts. Without it the radio task crashes after 0.3 s.

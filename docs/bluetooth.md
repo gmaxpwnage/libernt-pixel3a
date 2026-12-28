@@ -47,16 +47,23 @@ tools/bt-uboot.sh --onboard
 This creates `probe/uboot-bt-onboard.img` for `boot_b`. The helper checks the automatic onboard boot command and the
 `system_b` and `vendor_b` sector ranges of the 64 GB Sargo. The RAM test image lacks this boot configuration.
 
-For the Bluetooth update on an existing LiberNT installation, the tested procedure was as follows.
+To update an existing LiberNT installation and keep its files and settings, the tested procedure was as follows.
 
 1. Back up the current `system_b` and `boot_b` in RAM U-Boot using the [partition backup commands](storage.md#installing).
    Use new filenames and keep the original Android backups. Verify the existing onboard loader against the boot backup.
 2. Work on a copy of the installed NTFS image. Check it with `host-tools/bin/ntfsimg --check` from the release build.
-   Use `--short-names --addfiles IMAGE LIST` with the matching entries from `boot/preinstall.effective.lst` for
-   `qcah4.sys`, `qcah4.inf`, both firmware files, `qcmodem.sys`, `qcomtouch.sys`, `bthmini.sys` and `bthci.dll`.
+   Use `--short-names --addfiles IMAGE LIST` with the matching entries from `boot/preinstall.effective.lst`.
+   Compare every entry with the installed file (`--cat`) and update **everything whose code changed**, not only one
+   feature. For Bluetooth these are `qcah4.sys`, `qcah4.inf`, both firmware files, `qcmodem.sys`, `qcomtouch.sys`,
+   `bthmini.sys` and `bthci.dll`; for the cameras `qcomcam.sys`, `qcomcam.inf`, `ks.sys`, `camera.exe` and the shortcut
+   `Camera.lnk`; for the battery and buttons `qcombatt.sys` and `qcombtn.sys`; and `ntoskrnl.exe`. An update that left
+   out the camera files removed the Camera app.
 3. Match the new files' permissions to the existing driver and INF files with `--security` and `--set-security`.
    Compare each file with its build output using `--cat`, compare the registry hives with the backup and run `--check` again.
-4. Pad a copy of the onboard Bluetooth image with zeros to the full 64 MiB of `boot_b`.
+4. A device that the installed system has already seen without a driver is marked as failed and stays without one:
+   `ConfigFlags` is 0x40 in its key below `ControlSet001\Enum\FDT` in the `system` hive. Set it to 0x20 (reinstall) in
+   the image, and the next start installs the driver. The cameras (`qcom_sdm670-camss`) needed this.
+5. Pad a copy of the onboard Bluetooth image with zeros to the full 64 MiB of `boot_b`.
    Use `tools/part-write.py` from the host to write and verify `system_b` first, then `boot_b`.
    The existing EFI boot files on `vendor_b` stay in place. Reboot with slot B active.
 
@@ -69,6 +76,9 @@ A RAM session discovered 12 LE devices and one Classic device. The Classic devic
 `BluetoothAuthenticateDeviceEx`. A separate `BluetoothGetDeviceInfo` call confirmed it was authenticated, remembered
 and connected. A second discovery test with the release driver found 14 LE devices and the same Classic peer.
 Pairing persistence across an installed reboot remains untested.
+
+The firmware download takes about 17 seconds at 115200 baud. The driver does it in the background since 28 December 2026,
+because it held up the start of the whole system before. Bluetooth is ready about 20 seconds after the start.
 
 The WCN3990 supplies are shared with Wi-Fi. The driver leaves those supplies enabled, powers down the Bluetooth UART
 on D0 exit and releases the clock bits it added. It keeps the transmit side awake during D0. The transport polls at

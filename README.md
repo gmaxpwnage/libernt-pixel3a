@@ -12,7 +12,7 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | USB keyboard and mouse | work through a hub that has a charger plugged in; the phone does not supply 5 V |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
-| Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing work in a RAM session, see [docs/bluetooth.md](docs/bluetooth.md) |
+| Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing worked in a RAM session; on the installed system the radio starts in the background, about 20 seconds after the start, see [docs/bluetooth.md](docs/bluetooth.md) |
 | Cellular | LTE data over IPv4, text messages and calls over LTE, the microphone works in a call, see [docs/cellular.md](docs/cellular.md) |
 | Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |

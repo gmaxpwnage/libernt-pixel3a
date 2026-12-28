@@ -80,6 +80,16 @@ if slot B is the active one.
 - The data port returns the first word forever, so every transfer uses ADMA2. That is also why there are no crash dumps.
 - The host never reports a card.
 
+## Wrong data after a read
+
+Up to 27 December 2026 the system sometimes got old memory contents in place of the first page of a read, although the file was intact.
+The modem then refused its firmware. "User Profile" error 1009 and starts that stalled most likely had the same cause. After two unfinished starts in a row
+the boot manager starts Safe mode; one complete start ends that.
+
+`IoFlushAdapterBuffers` skipped the cache maintenance for a buffer at address zero, which is how the file cache describes its first page. The
+fix is the commit `[HAL] Drop the stale cache lines of the first page of a device read`. With test programs reading firmware during the start,
+4 of 8 starts were bad before it (three stalled, one read wrong data) and none of 12 after it. Eight more starts with the release drivers were good too.
+
 ## What was tested
 
 On one phone, on 26 December 2026:
