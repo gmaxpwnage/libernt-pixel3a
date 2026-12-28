@@ -10,6 +10,8 @@ libernt-pixel3a/
   toolchain/                  cmake/bin, ninja, llvm, venv, home (see below)
   device-dump/gpu/firmware/   files from your own phone
   device-dump/modem-fw/       files from your own phone, for Wi-Fi and cellular
+  device-dump/bt/             decompressed WCN3990 patch and NVM for Bluetooth
+  device-dump/live.dtb        Android device tree from this phone
   probe/                      images and test programs
 ```
 
@@ -21,9 +23,12 @@ libernt-pixel3a/
 4. Copy the GPU firmware from your phone while it runs rooted Android: `tools/gpu-fw-get.sh`.
 5. Run `tools/configure-release.sh`, then `TREE=release tools/build-target.sh bootcd`.
 
-Two CMake options matter: `MESA_GALLIUM_FROM_SOURCE=ON` builds Mesa from the checkout, and `QCOM_ADRENO_FIRMWARE_DIR` names the firmware
+`MESA_GALLIUM_FROM_SOURCE=ON` builds Mesa from the checkout, and `QCOM_ADRENO_FIRMWARE_DIR` names the firmware
 folder. Without the firmware the image builds, but the GPU driver does not start.
 `QCOM_MODEM_FIRMWARE_DIR` does the same for the modem and Wi-Fi, see [wifi.md](wifi.md) and [cellular.md](cellular.md). Never share an image that was built with it.
+
+For [Bluetooth](bluetooth.md), set `QCA_BT_FIRMWARE_DIR` in the ARM64 build and add the phone's Bluetooth address to the U-Boot device tree.
+The `sargo` branch of this repository includes the helper for both RAM and internal storage.
 
 Build the target `bootloadercd` after you add a driver or an INF. `bootcd` alone does not refresh the list of files that the image scripts read.
 
