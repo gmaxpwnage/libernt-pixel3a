@@ -3,6 +3,8 @@
 /toolchain/
 /probe/
 /u-boot/src/
+# Logs of the phone can hold its number, texts and networks around it
+/logs/
 *.log
 *.iso
 *.img

@@ -21,6 +21,12 @@ An image needs two things that the scripts do not build by themselves:
 
 Read a failure with `tools/failing.sh LOG TEST` and look up addresses with `tools/where.py`.
 
+### Cellular
+
+`tools/phone-cell.sh NAME` checks the Phone Service from RAM: its start by the radio, a text and a call to the phone's own number, key tones, and a
+restart of the service. `CMD=tools/phone-cell-send.cmd` sends more texts, one during a call. It needs a SIM card, and the texts and calls may cost money.
+**The logs in `logs/cell/` hold your phone number and texts, and the image holds the IMEI: share neither.**
+
 ## Starting from the storage
 
 `tools/phone-onboard.sh NAME` starts the LiberNT in slot B with the test U-Boot from RAM and fetches its log to `logs/emmc/`. Build the
@@ -37,9 +43,23 @@ installation with a script that ends in a restart:
 (`tools/emugpu/`): it runs the real driver code for buffers, queues and waits, but draws nothing. So the emulator finds crashes and wrong
 waits, and only the phone shows wrong pictures.
 
+### Phone app without a phone
+
+```
+tools/emu/phone-build-fake.sh
+PROGS=runtests TREE=release REPLACE="Windows/system32/phoneservice.dll=$PWD/probe/phoneui/phoneservice-fake.dll" \
+  RUNFILE=$PWD/tools/emu/phone-fake.cmd tools/gpu-iso.sh $PWD/probe/phone-fake.iso
+tools/qemu.sh start probe/phone-fake.iso -qmp unix:$PWD/probe/qmp,server,nowait
+python3 tools/emu/phone-mouse.py probe/qmp 400,300
+```
+
+The real app and service run with a pretended radio (`phone-fake-radio.c`). A text and a call arrive by themselves. Files in `X:\phonetest` make
+more happen: `sms` and `long` (a number, a space and the text), `part` (only the second half of a text), `ring` (a number) and `hang`. `log.txt` there
+lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags at points of the 800x600 screen.
+
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
   `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
 - `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed

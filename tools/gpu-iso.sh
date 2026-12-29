@@ -27,6 +27,8 @@ done
 [ ! boot/bootcd.cmake.lst -nt bootloader/image/media/files.lst ] || { echo "the file list is old: run tools/build-target.sh bootloadercd" >&2; exit 1; }
 cp bootloader/image/media/files.lst $T/files.lst
 for r in $REPLACE; do grep -v "^${r%%=*}=" $T/files.lst > $T/files.new; mv $T/files.new $T/files.lst; echo "$r" >> $T/files.lst; done
+# OMIT_LIST: a file with parts of names, one on each line, of files to leave out
+if [ -n "$OMIT_LIST" ]; then grep -v -F -f "$OMIT_LIST" $T/files.lst > $T/files.new; mv $T/files.new $T/files.lst; fi
 START="ProgramData/Microsoft/Windows/Start Menu/Programs/Startup"
 for f in $PROGS; do echo "Users/Public/Desktop/$f.exe=$P/probe/$f.exe"; [ -n "$RUNFILE" ] || echo "$START/$f.exe=$P/probe/$f.exe"; done >> $T/files.lst
 [ -z "$RUNFILE" ] || echo "$START/run.cmd=$RUNFILE" >> $T/files.lst
