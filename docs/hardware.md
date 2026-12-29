@@ -50,7 +50,7 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
 - **The settings come from your own phone**: the folder `sensors` of its `persist` partition, with the factory calibration. `QCOM_SENSOR_SETTINGS_DIR` names a
   copy of it for the build. Never publish the folder or an image that was built with it.
 - **The device tree needs two nodes**: `sensors` with `compatible = "libernt,adsp-sensors"`, and `fastrpc` for the remote calls of the audio processor, with stream
-  1803. The U-Boot fork does not have them yet, so a build from the forks has no sensors.
+  1803. The U-Boot fork has both. An older U-Boot in `boot_b` has to be replaced, or LiberNT finds no sensors.
 - The screen can be locked in Settings, in the quick settings or with Win+O. Which programs count for the rotation preferences, the angles at which the
   screen turns, and some registry values are LiberNT's own choice, because Microsoft does not document them.
 - Turned pictures cost little, because the GPU draws the last step turned. If that is not possible, the display driver copies each picture turned with the CPU.
