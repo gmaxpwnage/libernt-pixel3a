@@ -71,6 +71,13 @@ new rule for flip chains.
     nothing else.
 18. `[QCOMBATT] Supply 5 V to USB-C docks`, after the battery
 
+**Sensors and turning the screen**
+
+19. `[WIN32K] Filter pointer messages by the message a program gets` and `[SHELL32] Keep desktop icons visible and apart when the display turns`. Both are
+    useful to everyone and need nothing else.
+20. `[DXGKRNL][SOFTGPU][DWM]` turned pictures, then `[WIN32K][USER32]` automatic rotation
+21. `[QCOMTOUCH]` touch screen, `[QCMODEM]` sensors, `[QCOMSENSOR]`, `[SENSORSERVICE]`, `[EXPLORER][SYSTEMSETTINGS]` and `[CAMERA][QCOMCAM]`, in this order
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -109,6 +116,7 @@ For `sargo` on current master:
 | Commit for the first page of a read, background start of Bluetooth | arm64 in debug and release build; each host test fails on the old code and passes with the fix, also with the address and undefined behavior sanitizers. cppcheck found nothing in either file; `-fanalyzer` ran through the host tests only. Twenty starts in a row on the phone from the storage, the last three with both cameras; not tried in the emulator |
 | USB-C dock commits | arm64 in debug and release build. The test of the `usbport` fix fails on the old code and passes with the fix; all 20 USB host tests and the battery host test pass. A person tested a dock on the phone with builds that had extra log lines. Sanitizers, analyzers, cppcheck and clang-tidy were not run; not tried in the emulator |
 | Debug log of the radio during the start of Bluetooth | arm64 in debug and release build. The host test fails on the old code and passes with the fix, also with the address and undefined behavior sanitizers. Sixteen starts in a row on the phone from RAM; analyzers, cppcheck and clang-tidy were not run; not tried in the emulator |
+| Sensor and rotation commits | arm64 in debug and release build, not built one by one; not built for amd64 and i386. Their host tests pass. Clang's analyzer ran on the changed files of the turned pictures and the desktop icons; cppcheck and clang-tidy were not run. All directions in the emulator. A person checked turning, touch, the camera and the icons on the phone. The new API and kernel tests were not run |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

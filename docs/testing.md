@@ -57,9 +57,16 @@ The real app and service run with a pretended radio (`phone-fake-radio.c`). A te
 more happen: `sms` and `long` (a number, a space and the text), `part` (only the second half of a text), `ring` (a number) and `hang`. `log.txt` there
 lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags at points of the 800x600 screen.
 
+### Turning the screen, touch and camera
+
+`tools/emu/turn-icons.cmd` as `RUNFILE`, with `PROGS="runtests rotcheck"`, fills the desktop and turns the screen in every direction. The emulator's window shows the
+panel, so a turned picture lies on its side, while the positions of its mouse follow the turned picture. `touch-build-fake.sh` makes the emulator's tablet a touch
+screen with one finger, and `camera-build-fake.sh` builds the Camera app with two pretended cameras. The emulator cannot test turned frames that are flipped, because
+there the GPU that draws is not the one that shows.
+
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `camera.turn`, `sensors.orientation`, `sensors.reports`, `sensors.qcmodem_remote_calls`, `sensors.qcmodem_samples`, `sensors.touch_reports`, `win32k.auto_rotation`, `shell32.icon_cells`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
   `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
 - `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
@@ -75,5 +82,8 @@ lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags 
 | `vorder.c` | vertex order and winding of every primitive type |
 | `camtest.c` | cameras through Media Foundation: sizes, frame rate, brightness and many starts in a row; `phone-camera.cmd` runs it with `MORE=camtest tools/auto-image.sh`. **Its log holds small pictures of what the cameras saw.** |
 | `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
+| `rotcheck.c` | turns the screen, directly or as the Sensor Service does; `phone-turn.cmd` runs it on the phone |
+| `sensorcheck.c` | reads every HID sensor; `phone-sensors.sh` runs it on the phone. The image and the log are private |
+| `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

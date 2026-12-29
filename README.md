@@ -8,7 +8,8 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 |---|---|
 | Boot, 8 CPU cores, timer, interrupts | works |
 | Screen | works, with vertical sync from the display hardware |
-| Touch | works, one finger as a mouse |
+| Touch | works as a touch screen with up to ten fingers; more than one is not tested yet |
+| Sensors | accelerometer, gyroscope, compass, pressure, light and proximity arrive as HID sensors; the screen turns with the phone and can be locked, see [docs/hardware.md](docs/hardware.md#sensors-and-turning-the-screen) |
 | USB-C dock, keyboard, mouse, storage | work with and without a charger in the dock; the phone supplies 5 V when the dock has none. No HDMI and no Ethernet from the dock, see [docs/hardware.md](docs/hardware.md#usb-c-port-and-docks) |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
@@ -18,7 +19,7 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
 | Internal storage | works, about 40 MB/s; LiberNT can be installed in slot B and start without a computer, see [docs/storage.md](docs/storage.md) |
 | Battery | charge, voltage, power, temperature and external power are reported, also with the cable out; shuts down on a low, empty or overheated battery; charging below 100% is not yet tried, see [docs/hardware.md](docs/hardware.md#battery) |
-| Camera | both cameras work in the Camera app at 30 frames per second, up to 3 megapixels, with autofocus, tap to focus and flash for the rear one, see [docs/hardware.md](docs/hardware.md#cameras) |
+| Camera | both cameras work in the Camera app at 30 frames per second, up to 3 megapixels, with autofocus, tap to focus and flash for the rear one; the picture turns with the screen, see [docs/hardware.md](docs/hardware.md#cameras) |
 
 **GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
 you don't trust.

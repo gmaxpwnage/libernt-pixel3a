@@ -10,7 +10,8 @@
 | Display | DPU ae01000, 1080x2220 command-mode panel, firmware picture at 9c000000 | `drivers/directx/qcomdpu` |
 | GPU | Adreno 615 v2 (6.1.5.1), 5000000; GMU 506a000; clocks 5090000; its own SMMU 5040000 | `drivers/directx/qcomadreno` |
 | USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3`; the port's role and 5 V are in `qcombatt`, see [USB-C port and docks](#usb-c-port-and-docks) |
-| Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls |
+| Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls, a HID touch screen |
+| Sensors | Behind the audio processor, stream 1803 of the system SMMU for its remote calls | `drivers/bus/qcmodem`, `drivers/hid/qcomsensor`, see [Sensors](#sensors-and-turning-the-screen) |
 | Buttons | Behind the SPMI arbiter c440000 (v5, SPI 481). Power and volume down: PM660 block 0x008, bits 0 and 1, channel 7. Volume up: PM660L GPIO 7, block 0x2c6, active low, channel 146 | `drivers/input/qcombtn`, see [Buttons](#buttons) |
 | Flash | PM660L block 0x3d3, channels 1 and 2 | `drivers/multimedia/qcomflash`, see [Flash](#flash) |
 | eMMC | SDHCI-MSM v5 7c4000, SPI 641 | `drivers/bus/sd/qcom.c`, see [storage.md](storage.md#driver) |
@@ -39,6 +40,24 @@ The scripts did this from U-Boot before there was a driver, and still help when 
 - The secure world has to accept the "zap" image: PAS 13, calls 42000201 (metadata), 42000202 (memory) and 42000205 (verify).
 - The SQE firmware is loaded without its first word.
 - **Never read 5040004 to 504000c.** A read of four words at 5040000 stops the phone. Read documented registers one at a time.
+
+## Sensors and turning the screen
+
+The audio processor reads the sensors itself. `qcmodem` answers its remote calls, gives it the settings and passes the samples on; `qcomsensor` offers
+each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) finds out how the phone is held, and win32k turns the screen.
+
+- All six sensors were found on the phone, and samples arrived from all but the proximity sensor.
+- **The settings come from your own phone**: the folder `sensors` of its `persist` partition, with the factory calibration. `QCOM_SENSOR_SETTINGS_DIR` names a
+  copy of it for the build. Never publish the folder or an image that was built with it.
+- **The device tree needs two nodes**: `sensors` with `compatible = "libernt,adsp-sensors"`, and `fastrpc` for the remote calls of the audio processor, with stream
+  1803. The U-Boot fork does not have them yet, so a build from the forks has no sensors.
+- The screen can be locked in Settings, in the quick settings or with Win+O. Which programs count for the rotation preferences, the angles at which the
+  screen turns, and some registry values are LiberNT's own choice, because Microsoft does not document them.
+- Turned pictures cost little, because the GPU draws the last step turned. If that is not possible, the display driver copies each picture turned with the CPU.
+- A turn needs seven surfaces of the size of the screen. Started from RAM, the phone often has memory for only six, and the turn fails with 0x80000011.
+- A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B.
+- Desktop icons that do not fit after a turn move to free places and return afterwards. The places are forgotten when Explorer restarts.
+- Missing: brightness that follows the light, turning the screen off at the ear, other programs that use the gyroscope or compass, Active Edge.
 
 ## Buttons
 
@@ -69,6 +88,7 @@ A person listened to it on 26 December 2026: the system's sounds play and the vo
 - Rear: 1512x2016, 1080x1920, 720x960, 480x640. Front: 1232x1640, 1080x1440, 600x800, 480x640. All at 30 frames per second.
 - Both sensors combine two by two pixels, so the full 12 and 8 megapixels are not available. The image processor of the chip is not used: the driver makes the colours, exposure and white balance on the CPU.
 - Tested on the phone on 27 December 2026: 720x960, 1512x2016, 600x800 and 1232x1640, both cameras at once, and 120 starts in a row.
+- The Camera app turns the picture, the photos and the place of a tap with the screen. A person checked the picture on the phone on 29 December 2026.
 - A person checked that the pictures are upright on both. The driver turns them itself, the rear by 270 and the front by 90 degrees clockwise.
 - The driver only starts on this phone, because the wiring is in the code.
 - Some starts showed no camera at all. That was a bug in LiberNT's streaming library, fixed in the `[KS]` commit.
@@ -101,7 +121,7 @@ The lens motor of the rear camera is an LC898219 at address 0x72 of the sensor's
 - Tested on the phone on 28 December 2026 with `tools/flashcheck.c`. The pictures get brighter with the torch before the automatic exposure adapts.
 - Missing: the photo flash (`KSPROPERTY_CAMERACONTROL_EXTENDED_FLASHMODE`), which needs a pin for still pictures, and an app with a flashlight button.
 
-The Camera app has a photo button and a flash button: off, on or auto (the default). It lights the torch only for the photo, or makes the whole screen white if the camera has no torch, as the front one. In auto, it does so when the mean of the picture is below 60 of 255. It waits until the exposure and the lens have settled (at most 90 frames) and saves the frame. A slider sets the brightness of the light from 0 (the LED's lowest level) to 100%, for cameras that can adjust it. Another slider sets the focus by hand, and a button next to it returns to autofocus. A tap on the picture focuses there, with a square that is white during the search and then green, or red if there was nothing to focus on. Photos have the size chosen in the Format menu, 720x960 at first, and go to `Pictures\Camera Roll`. The test is `tools/phone-camapp.cmd` with `tools/camclick.c`.
+The Camera app has a photo button and a flash button: off, on or auto (the default). It lights the torch only for the photo, or makes the whole screen white if the camera has no torch, as the front one. In auto, it does so when the mean of the picture is below 60 of 255. It waits until the exposure and the lens have settled (at most 90 frames) and saves the frame. The light always has its full brightness. A slider sets the focus by hand, and a button next to it returns to autofocus. A tap on the picture focuses there, with a square that is white during the search and then green, or red if there was nothing to focus on. Photos have the size chosen in the Format menu, 720x960 at first, and go to `Pictures\Camera Roll`. The test is `tools/phone-camapp.cmd` with `tools/camclick.c`.
 
 ## Battery
 
