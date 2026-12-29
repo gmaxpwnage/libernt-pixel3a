@@ -6,7 +6,7 @@ set R=runtests.exe -o %T%
 %R% -say "=== script starts"
 %R% -t 45 -run "focuscheck.exe"
 start camera.exe /camera:1
-%R% -t 45 -run "camclick.exe focus=0 off@0 focus=1150 off@0 focus off on@100"
+%R% -t 45 -run "camclick.exe focus=0 off focus=1150 off focus off on"
 %R% -screen 1080x2220/3
 taskkill /im camera.exe
 ping -n 3 127.0.0.1 > nul

@@ -16,7 +16,7 @@ build() # name source [include dir]
   $B/llvm-strip --strip-debug $P/probe/$1.exe
   host-tools/bin/pefixup --checksum $P/probe/$1.exe
 }
-LIBS="$(for l in msvcrt kernel32 user32 gdi32 advapi32; do find dll subsystems -name "lib$l.a" -o -name "lib${l}_thunks.a" | grep "/lib$l.dir/"; done) \
+LIBS="$(for l in msvcrt kernel32 user32 gdi32 advapi32 setupapi powrprof hid; do find dll subsystems -name "lib$l.a" -o -name "lib${l}_thunks.a" | grep "/lib$l.dir/"; done) \
   $(find dll/opengl -name 'libopengl32*.a' | grep '/libopengl32.dir/')"
 # The in-tree gears test, printing to a console instead of the test harness
 mkdir -p $T/wine; cp $P/tools/glcheck.h $T/wine/test.h
