@@ -12,6 +12,7 @@
 | USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3`; the port's role and 5 V are in `qcombatt`, see [USB-C port and docks](#usb-c-port-and-docks) |
 | Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls |
 | Buttons | Behind the SPMI arbiter c440000 (v5, SPI 481). Power and volume down: PM660 block 0x008, bits 0 and 1, channel 7. Volume up: PM660L GPIO 7, block 0x2c6, active low, channel 146 | `drivers/input/qcombtn`, see [Buttons](#buttons) |
+| Flash | PM660L block 0x3d3, channels 1 and 2 | `drivers/multimedia/qcomflash`, see [Flash](#flash) |
 | eMMC | SDHCI-MSM v5 7c4000, SPI 641 | `drivers/bus/sd/qcom.c`, see [storage.md](storage.md#driver) |
 | Pins | TLMM 3400000 | none |
 | Clocks and regulators | GCC, RPMh | none; LiberNT keeps what U-Boot left on |
@@ -72,7 +73,35 @@ A person listened to it on 26 December 2026: the system's sounds play and the vo
 - The driver only starts on this phone, because the wiring is in the code.
 - Some starts showed no camera at all. That was a bug in LiberNT's streaming library, fixed in the `[KS]` commit.
 - Once a supply of the camera did not switch on. The cause is not known; the drivers now repeat such a command and log `qcomspmi: command`.
-- Missing: focus and image stabilisation of the rear camera, camera controls, still pictures, flicker avoidance, suspend.
+- Missing: image stabilisation of the rear camera, controls other than focus and the torch, still pictures, flicker avoidance, suspend.
+
+### Focus
+
+The lens motor of the rear camera is an LC898219 at address 0x72 of the sensor's control bus. The front camera has a fixed lens.
+
+- Programs use `KSPROPERTY_CAMERACONTROL_FOCUS` (`IAMCameraControl`), automatic or manual. The value is in steps of the motor, from 0 (far) to 1150 (near), not in millimeters.
+- Autofocus is the default. It compares the sharpness of the middle of the picture at up to 13 positions and then around the best one, about 2.8 seconds at most. It starts again when the sharpness changes by more than 40%, and rests at the far end if there is nothing to focus on.
+- The newer Windows controls are there as well: `KSPROPERTY_CAMERACONTROL_EXTENDED_FOCUSMODE` (auto, auto with lock, lock, continuous, manual), `_FOCUSSTATE`, `_ROI_CONFIGCAPS` and `_ROI_ISPCONTROL` with one focus region. The mode and the region send an event of `KSEVENTSETID_ExtendedCameraControl` when the lens has arrived, and can be cancelled. Without a stream they end at once: a search with the result `STATUS_DEVICE_NOT_READY`, the other modes with success.
+- With a region, autofocus compares the sharpness only there. A region of less than 192 samples in one direction grows to that size.
+- What a program sets with the newer controls ends when it closes the camera. The older control stays, as before.
+- **Never write to address 0x73.** It is the permanent memory with the factory settings of the module. The driver only reads one byte of it.
+- The registers come from Google's published kernel and from the draft driver of the sdm670-mainline project for this phone.
+- Tested on the phone on 28 December 2026 with `tools/focuscheck.c` and `tools/phone-focus.cmd`: with a near object in a hand-held phone, five searches ended within 80 steps of the best position. Not tested: far objects, and how the steps relate to distances.
+- The newer controls were tested on the same day with `tools/pointcheck.c` and `tools/phone-point.cmd`: a region search takes about 2.4 seconds. The direction of the region is checked only by the host test `qcomcam.autofocus`, against the conversion of the picture.
+- Missing: `KSPROPERTY_CAMERACONTROL_EXTENDED_FOCUSPRIORITY`, which needs a pin for still pictures, the macro and normal ranges, and the phase detection of the sensor, which would be faster.
+
+### Flash
+
+`qcomflash` drives the white LED at the back (block 0x3d3 of the PM660L, channels 1 and 2). It follows Microsoft's "Flashlight Support" for Windows 11:
+
+- Programs use the lamp interface (`GUID_DEVINTERFACE_LAMP`, `lamp.h`). One program at a time can open it, and the light goes out when it closes.
+- The rear camera takes the LED while it streams. The lamp then answers `STATUS_RESOURCE_IN_USE`, and its program gets `GUID_LAMP_RESOURCES_LOST` and later `GUID_LAMP_RESOURCES_AVAILABLE`.
+- The rear camera has the torch control `KSPROPERTY_CAMERACONTROL_EXTENDED_TORCHMODE`: off, on, and on with 0 to 100%.
+- 100% is 500 mA for the LED, the limit in the device tree. The time limit of the chip is off for a torch, as in Linux.
+- Tested on the phone on 28 December 2026 with `tools/flashcheck.c`. The pictures get brighter with the torch before the automatic exposure adapts.
+- Missing: the photo flash (`KSPROPERTY_CAMERACONTROL_EXTENDED_FLASHMODE`), which needs a pin for still pictures, and an app with a flashlight button.
+
+The Camera app has a photo button and a flash button: off, on or auto (the default). It lights the torch only for the photo, or makes the whole screen white if the camera has no torch, as the front one. In auto, it does so when the mean of the picture is below 60 of 255. It waits until the exposure and the lens have settled (at most 90 frames) and saves the frame. A slider sets the brightness of the light from 0 (the LED's lowest level) to 100%, for cameras that can adjust it. Another slider sets the focus by hand, and a button next to it returns to autofocus. A tap on the picture focuses there, with a square that is white during the search and then green, or red if there was nothing to focus on. Photos have the size chosen in the Format menu, 720x960 at first, and go to `Pictures\Camera Roll`. The test is `tools/phone-camapp.cmd` with `tools/camclick.c`.
 
 ## Battery
 
