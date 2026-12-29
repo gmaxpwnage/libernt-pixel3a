@@ -57,7 +57,22 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
 - A turn needs seven surfaces of the size of the screen. Started from RAM, the phone often has memory for only six, and the turn fails with 0x80000011.
 - A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B.
 - Desktop icons that do not fit after a turn move to free places and return afterwards. The places are forgotten when Explorer restarts.
-- Missing: brightness that follows the light, turning the screen off at the ear, other programs that use the gyroscope or compass, Active Edge.
+- Missing: turning the screen off at the ear, other programs that use the gyroscope or compass, Active Edge.
+
+## Brightness
+
+`qcomdpu` sends the brightness to the panel over the display serial interface at ae94000 and offers it to the monitor driver, so the sliders in Settings and in the
+quick settings work.
+
+- 101 levels, from 12 to 1023 of 1023 and spaced evenly for the eye. By Android's settings for the panel that is about 5 to 420 nits; nobody measured it.
+- The Sensor Service follows the ambient light sensor with the default response of Windows 11. The switch is in Settings under System and in the quick settings.
+- LiberNT's own choice, because Microsoft does not document it: a brightness picked by hand stays as a difference at other amounts of light. The speed of the
+  change is LiberNT's own choice too.
+- **An older installation** needs a new `qcomdpu.sys`, `ntoskrnl.exe`, `sensorservice.dll`, `powrprof.dll`, `explorer.exe` and `SystemSettings.exe`, and the key
+  `TriggerInfo\1` of the service `SensorService` from `hivesys.inf`. Without the new kernel the switch has no effect until the next start.
+- A program that switches the light sensor off, as `sensorcheck.c` does at its end, also stops it for the service.
+- A person checked it on the phone on 29 December 2026, with LiberNT in slot B.
+- Not tested: how much power the light sensor uses. The panels for the dock and Plasma themes, and the one without themes, have no switch.
 
 ## Buttons
 

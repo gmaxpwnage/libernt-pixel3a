@@ -78,6 +78,11 @@ new rule for flip chains.
 20. `[DXGKRNL][SOFTGPU][DWM]` turned pictures, then `[WIN32K][USER32]` automatic rotation
 21. `[QCOMTOUCH]` touch screen, `[QCMODEM]` sensors, `[QCOMSENSOR]`, `[SENSORSERVICE]`, `[EXPLORER][SYSTEMSETTINGS]` and `[CAMERA][QCOMCAM]`, in this order
 
+**Brightness**
+
+22. `[NTOS:PNP] Put a power setting where the service controller reads it`. It is useful to everyone and needs nothing else.
+23. `[QCOMDPU]` brightness of the panel, `[POWRPROF]`, `[SENSORSERVICE]` and `[EXPLORER][SYSTEMSETTINGS]`, in this order
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -117,6 +122,7 @@ For `sargo` on current master:
 | USB-C dock commits | arm64 in debug and release build. The test of the `usbport` fix fails on the old code and passes with the fix; all 20 USB host tests and the battery host test pass. A person tested a dock on the phone with builds that had extra log lines. Sanitizers, analyzers, cppcheck and clang-tidy were not run; not tried in the emulator |
 | Debug log of the radio during the start of Bluetooth | arm64 in debug and release build. The host test fails on the old code and passes with the fix, also with the address and undefined behavior sanitizers. Sixteen starts in a row on the phone from RAM; analyzers, cppcheck and clang-tidy were not run; not tried in the emulator |
 | Sensor and rotation commits | arm64 in debug and release build, not built one by one; not built for amd64 and i386. Their host tests pass. Clang's analyzer ran on the changed files of the turned pictures and the desktop icons; cppcheck and clang-tidy were not run. All directions in the emulator. A person checked turning, touch, the camera and the icons on the phone. The new API and kernel tests were not run |
+| Brightness commits | arm64 in debug and release build, not built one by one; not built for amd64 and i386. Their host tests pass. The API tests for the power settings, the monitor, the System page, the service notification and the tile in the quick settings pass on the phone, and a person checked it there. cppcheck and clang-tidy ran on the changed files of the drivers and programs, but cppcheck cannot read `trayflyouts.cpp`; `-fanalyzer` was not run |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

@@ -66,7 +66,7 @@ there the GPU that draws is not the one that shows.
 
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `camera.turn`, `sensors.orientation`, `sensors.reports`, `sensors.qcmodem_remote_calls`, `sensors.qcmodem_samples`, `sensors.touch_reports`, `win32k.auto_rotation`, `shell32.icon_cells`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `camera.turn`, `sensors.orientation`, `sensors.brightness`, `dxgkrnl.qcompanel`, `sensors.reports`, `sensors.qcmodem_remote_calls`, `sensors.qcmodem_samples`, `sensors.touch_reports`, `win32k.auto_rotation`, `shell32.icon_cells`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
   `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
 - `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
@@ -84,6 +84,7 @@ there the GPU that draws is not the one that shows.
 | `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
 | `rotcheck.c` | turns the screen, directly or as the Sensor Service does; `phone-turn.cmd` runs it on the phone |
 | `sensorcheck.c` | reads every HID sensor; `phone-sensors.sh` runs it on the phone. The image and the log are private |
+| `brightcheck.c` | sets, reads and watches the brightness, and switches the automatic one; `phone-bright.cmd` runs it with API tests, see the head of `phone-sensors.sh` |
 | `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |
