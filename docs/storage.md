@@ -99,4 +99,4 @@ On one phone, on 26 December 2026:
 - Five power losses in a row: the registry recovered each time. Before the fix (`[NTOS:CM]`) the second one broke it for good.
 - The stock bootloader accepts the mark of `slot_ok`, and a restart after it does not fall back to the bootloader.
 
-Not tested: Android's start after `set_active a` since slot B holds LiberNT, a full disk, long use, sleep.
+Not tested: Android's start after `set_active a` since slot B holds LiberNT, a full disk, long use.

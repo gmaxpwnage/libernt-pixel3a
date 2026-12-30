@@ -106,6 +106,8 @@ there the GPU that draws is not the one that shows.
 | `sensorcheck.c` | reads every HID sensor; `phone-sensors.sh` runs it on the phone. The image and the log are private |
 | `brightcheck.c` | sets, reads and watches the brightness, and switches the automatic one; `phone-bright.cmd` runs it with API tests, see the head of `phone-sensors.sh` |
 | `fingercheck.c`, `hellocheck.c` | use the fingerprint sensor: the driver alone, and the way other programs do |
+| `sleepcheck.c` | starts sleep, measures the power from the battery and lists what wakes the processors; `phone-sleep.cmd` runs it with `MORE=sleepcheck tools/auto-image.sh`. While the phone charges the numbers mean nothing |
+| `emu/standby-flag.py` | gives the emulated PC modern standby together with its power button (`tools/qemu.sh cmd system_powerdown`), see its head |
 | `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

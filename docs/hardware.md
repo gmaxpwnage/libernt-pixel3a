@@ -102,11 +102,34 @@ quick settings work.
 
 `qcombtn` shows the three buttons to LiberNT as a small keyboard and a power button. A person pressed all three on 26 December 2026.
 
-- A short press of the power button shuts LiberNT down. That is the system's default, the driver only reports the press.
+- A short press of the power button locks the phone and puts it to sleep, the next press wakes it. The system decides that, the driver only reports the press.
+  See [Sleep](#sleep).
 - A volume button that is held repeats. Each step changes the volume by 2%.
 - **Only touch channels of the SPMI arbiter that the owner table (c40a700, 4 bytes each, low 3 bits) gives to this processor.** Reading a channel of another
   processor, for example channel 0 at c600100, stops the phone.
-- Not tested: waking the phone from sleep, the emulator.
+- Not tested: the emulator.
+
+## Sleep
+
+Sleep is Windows' modern standby: the processors go on, everything else rests. Calls and messages still arrive. The kernel turns it on if the boot loader
+sets the flag "low power S0 idle" in the ACPI tables, which it does for a device with a battery whose processors have idle states.
+
+- The power button, Start > Sleep, a program or the sleep timeout start it. The display goes off, the screen is locked and the desktop programs stop. A program
+  that asked the system to stay awake holds that off, on battery for five minutes at most.
+- The power button wakes the phone to the lock screen. The volume buttons do not. The lock screen turns the display off again after a minute.
+- While the phone sleeps, the panel and the touch controller sleep, no frames are sent, the motion and light sensors are off, and Wi-Fi is off unless it is
+  connected. It starts again within 0.1 seconds after waking.
+- Power from the battery, with everything loaded and no network joined: 1230 mW with the display on, 1000 mW with only the panel dark, 430 to 450 mW
+  asleep. With a network joined it is 540 mW asleep, and the connection goes on.
+- What is left, measured by leaving parts out: the modem about 110 mW, the graphics block about 40 mW, six idle processors about 60 mW. The clocks of the display
+  and the speed of the processors make less than 15 mW each.
+- TODO: idle processors are only halted (WFI), PSCI could power them down. The graphics block and the memory keep their power.
+- **Do not lower the votes for the memory (MC0 and SH0) by hand**: the phone hung in the run that did this.
+- **An older installation** needs new `winload.efi`, `ntoskrnl.exe`, `win32k.sys`, `powrprof.dll`, `msgina.dll`, `phoneservice.dll`, `sensorservice.dll`, `qcmodem.sys`,
+  `qcomdpu.sys`, `qcomtouch.sys` and `qcomwlan.sys`. If "Shut down" was chosen for the power button in Settings, that choice stays and has to be changed there.
+- A person used it on the phone on 30 December 2026, with LiberNT in slot B.
+- Not confirmed: a call or a message that arrives during sleep, and how long a charge lasts.
+- In the live image from RAM there is no sign-in, so nothing is locked and no program stops.
 
 ## Sound
 
