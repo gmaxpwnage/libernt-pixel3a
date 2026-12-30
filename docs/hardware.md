@@ -128,7 +128,8 @@ sets the flag "low power S0 idle" in the ACPI tables, which it does for a device
 - **An older installation** needs new `winload.efi`, `ntoskrnl.exe`, `win32k.sys`, `powrprof.dll`, `msgina.dll`, `phoneservice.dll`, `sensorservice.dll`, `qcmodem.sys`,
   `qcomdpu.sys`, `qcomtouch.sys` and `qcomwlan.sys`. If "Shut down" was chosen for the power button in Settings, that choice stays and has to be changed there.
 - A person used it on the phone on 30 December 2026, with LiberNT in slot B.
-- Not confirmed: a call or a message that arrives during sleep, and how long a charge lasts.
+- An incoming call wakes the phone. It can only be answered after unlocking, the lock screen does not show it.
+- Not confirmed: a message that arrives during sleep, and how long a charge lasts.
 - In the live image from RAM there is no sign-in, so nothing is locked and no program stops.
 
 ## Sound
