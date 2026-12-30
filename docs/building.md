@@ -28,6 +28,7 @@ folder. Without the firmware the image builds, but the GPU driver does not start
 `QCOM_MODEM_FIRMWARE_DIR` does the same for the modem and Wi-Fi, see [wifi.md](wifi.md) and [cellular.md](cellular.md). Never share an image that was built with it.
 
 For the [sensors](hardware.md#sensors-and-turning-the-screen), `QCOM_SENSOR_SETTINGS_DIR` names a private copy of the phone's sensor settings.
+For the [fingerprint sensor](hardware.md#fingerprint-sensor), `QCOM_FINGERPRINT_FIRMWARE_DIR` names a folder with the phone's `fpctzappfingerprint.*`.
 
 For [Bluetooth](bluetooth.md), set `QCA_BT_FIRMWARE_DIR` in the ARM64 build and add the phone's Bluetooth address to the U-Boot device tree.
 The `sargo` branch of this repository includes the helper for both RAM and internal storage.

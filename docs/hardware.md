@@ -12,6 +12,7 @@
 | USB | DWC3 a600000, SPI 133, high speed only | `drivers/usb/qcomdwc3`; the port's role and 5 V are in `qcombatt`, see [USB-C port and docks](#usb-c-port-and-docks) |
 | Touch | Synaptics RMI4 on GENI I2C a84000, address 20, interrupt GPIO 125, reset GPIO 99 | `drivers/hid/qcomtouch`, polls, a HID touch screen |
 | Sensors | Behind the audio processor, stream 1803 of the system SMMU for its remote calls | `drivers/bus/qcmodem`, `drivers/hid/qcomsensor`, see [Sensors](#sensors-and-turning-the-screen) |
+| Fingerprint | FPC1022 behind the secure world, interrupt GPIO 121, reset GPIO 134 | `drivers/biometrics/qcomfp`, see [Fingerprint sensor](#fingerprint-sensor) |
 | Buttons | Behind the SPMI arbiter c440000 (v5, SPI 481). Power and volume down: PM660 block 0x008, bits 0 and 1, channel 7. Volume up: PM660L GPIO 7, block 0x2c6, active low, channel 146 | `drivers/input/qcombtn`, see [Buttons](#buttons) |
 | Flash | PM660L block 0x3d3, channels 1 and 2 | `drivers/multimedia/qcomflash`, see [Flash](#flash) |
 | eMMC | SDHCI-MSM v5 7c4000, SPI 641 | `drivers/bus/sd/qcom.c`, see [storage.md](storage.md#driver) |
@@ -58,6 +59,29 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
 - A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B.
 - Desktop icons that do not fit after a turn move to free places and return afterwards. The places are forgotten when Explorer restarts.
 - Missing: turning the screen off at the ear, other programs that use the gyroscope or compass, Active Edge.
+
+## Fingerprint sensor
+
+The FPC1022 on the back hangs on a bus that only the secure world may use. `qcomfp` (`drivers/biometrics/qcomfp`) loads Android's program for it there, which reads and
+compares the fingers. LiberNT never sees a picture of a finger, only the program's encrypted templates.
+
+- **It writes to the eMMC's replay protected memory (RPMB), which it shares with Android in slot A.** A finger can only be saved with a token of Android's gatekeeper, and
+  gatekeeper keeps its own table there. The driver never programs a key. Whether Android's screen lock still works afterwards was not tested, so know your way back
+  into Android before you set up a finger.
+- **The program comes from your own phone**: `fpctzappfingerprint.*`. `QCOM_FINGERPRINT_FIRMWARE_DIR` names a folder with a copy for the build. Never publish the
+  files or an image that was built with them.
+- **The device tree needs the node** `fingerprint` with `compatible = "fpc,fpc1022"`. The U-Boot fork has it. An older U-Boot in `boot_b` has to be replaced.
+- The Windows Biometric Service (`base/services/wbiosrvc`) shares the sensor and knows which finger belongs to whom. A finger needs an account with a password; the
+  password is not stored. After five wrong touches only the password works.
+- Other programs use `winbio.dll`, `UserConsentVerifier` and `KeyCredentialManager`. The keys (RSA, 2048 bits) lie in a file that only the system account can read, not
+  in hardware.
+- The sign-in screen has a button for the on-screen keyboard, so that a password can be entered without a USB keyboard.
+- Before each call into the secure world the driver writes back the caches of all processors. Without that nearly every start ended in a reset. **Why it helps is not
+  known.**
+- Tested by a person on 30 December 2026: started from RAM, 8 touches to set up a finger, 3 of 3 touches of it recognised and 2 of 2 of another finger refused; before
+  that, 9 of 9 and 7 of 7 with the driver alone. Then with LiberNT in slot B. These are small numbers and say nothing about how often a wrong finger passes.
+- Missing: attestation of the keys, WebAuthn, and the password as another way in the prompt of `UserConsentVerifier`. Not tested on the phone: that prompt and the
+  keys with a real finger.
 
 ## Brightness
 

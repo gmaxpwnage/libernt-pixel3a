@@ -27,6 +27,13 @@ Read a failure with `tools/failing.sh LOG TEST` and look up addresses with `tool
 restart of the service. `CMD=tools/phone-cell-send.cmd` sends more texts, one during a call. It needs a SIM card, and the texts and calls may cost money.
 **The logs in `logs/cell/` hold your phone number and texts, and the image holds the IMEI: share neither.**
 
+### Fingerprint sensor
+
+`tools/phone-finger.sh NAME` checks the driver from RAM without a finger. With `CMD=tools/phone-finger-hands.cmd` a person follows the steps on the screen and touches the
+sensor. `CMD=tools/phone-hello.cmd` and `CMD=tools/phone-hello-hands.cmd` do the same through the service and `winbio.dll`, with
+`MORE="hellocheck winbio_apitest consent_winetest cryptowinrt_winetest"` and these tests copied to `probe/` (the third is `windows_security_credentials_ui_userconsentverifier_winetest`).
+**The tests write to the RPMB**, see [hardware.md](hardware.md#fingerprint-sensor), and the image holds the phone's own program: do not share it.
+
 ## Starting from the storage
 
 `tools/phone-onboard.sh NAME` starts the LiberNT in slot B with the test U-Boot from RAM and fetches its log to `logs/emmc/`. Build the
@@ -57,6 +64,19 @@ The real app and service run with a pretended radio (`phone-fake-radio.c`). A te
 more happen: `sms` and `long` (a number, a space and the text), `part` (only the second half of a text), `ring` (a number) and `hang`. `log.txt` there
 lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags at points of the 800x600 screen.
 
+### Fingerprint and sign-in without a phone
+
+```
+tools/emu/finger-build-fake.sh
+tools/emu/finger-disk.sh
+tools/emu/finger-disk.sh start
+tools/emu/f.sh type "{win-l}" wait 3 touch 1 shot locked
+```
+
+This makes an installed system on a virtual disk, because the live image has no sign-in screen. It needs a copy of your phone's partition table in
+`device-dump/partitions/gpt-primary.bin` and the test programs. The service gets a pretended sensor (`finger-fake.c`); `finger-touch.sh N` is a touch of finger N, and 0 cannot be read.
+`f.sh` types, clicks, touches and takes pictures. The fingers are forgotten at a restart.
+
 ### Turning the screen, touch and camera
 
 `tools/emu/turn-icons.cmd` as `RUNFILE`, with `PROGS="runtests rotcheck"`, fills the desktop and turns the screen in every direction. The emulator's window shows the
@@ -66,7 +86,7 @@ there the GPU that draws is not the one that shows.
 
 ## On the PC
 
-- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `camera.turn`, `sensors.orientation`, `sensors.brightness`, `dxgkrnl.qcompanel`, `sensors.reports`, `sensors.qcmodem_remote_calls`, `sensors.qcmodem_samples`, `sensors.touch_reports`, `win32k.auto_rotation`, `shell32.icon_cells`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
+- Host tests in LiberNT: `qcomwlan.networks`, `qcomwlan.link`, `qcomwlan.connection`, `qcomcell.frames`, `phone.pdu`, `phone.status`, `phone.history`, `phone.layout`, `phone.toast`, `phone.store`, `phone.tones`, `phone.wait`, `qcomadreno.memory`, `qcomadreno.protect`, `spb.qcomtouch`, `input.qcombtn`, `battery.qcombatt`, `usb.usbport_stopped_frames`, `qcomcam.convert`, `qcomcam.flash`, `qcomcam.autofocus`, `qcomcam.focus`, `camera.shot`, `camera.point`, `camera.turn`, `sensors.orientation`, `sensors.brightness`, `dxgkrnl.qcompanel`, `qcomfp.secure`, `wbiosrvc.store`, `wbiosrvc.core`, `cryptowinrt.publickey`, `sdbus.protected`, `bootloader.arm64_no_map`, `msgina.keyboard`, `sensors.reports`, `sensors.qcmodem_remote_calls`, `sensors.qcmodem_samples`, `sensors.touch_reports`, `win32k.auto_rotation`, `shell32.icon_cells`, `bluetooth.qcah4`, `bluetooth.qcah4_start`, `halext.dma_first_page`, `audio.ks_factory_interfaces`, `ke.po_battery_alarm`, `audio.qcomaudio`, `audio.qcmodem_playback`, `opengl32.icd_loader`,
   `sdbus.write_fence`, `mountmgr.boot_volume_letter`, `config.attach_recovered_hive`.
 - `tools/slot-ok-test.c` runs U-Boot's `slot_ok` on copies of your phone's partition tables, with a power loss after every write.
 - `tools/fakegpu.c` answers like the kernel driver for a Mesa that is built for the PC, decodes every command stream and reports malformed
@@ -85,6 +105,7 @@ there the GPU that draws is not the one that shows.
 | `rotcheck.c` | turns the screen, directly or as the Sensor Service does; `phone-turn.cmd` runs it on the phone |
 | `sensorcheck.c` | reads every HID sensor; `phone-sensors.sh` runs it on the phone. The image and the log are private |
 | `brightcheck.c` | sets, reads and watches the brightness, and switches the automatic one; `phone-bright.cmd` runs it with API tests, see the head of `phone-sensors.sh` |
+| `fingercheck.c`, `hellocheck.c` | use the fingerprint sensor: the driver alone, and the way other programs do |
 | `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |

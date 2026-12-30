@@ -83,6 +83,13 @@ new rule for flip chains.
 22. `[NTOS:PNP] Put a power setting where the service controller reads it`. It is useful to everyone and needs nothing else.
 23. `[QCOMDPU]` brightness of the panel, `[POWRPROF]`, `[SENSORSERVICE]` and `[EXPLORER][SYSTEMSETTINGS]`, in this order
 
+**Fingerprint sensor**
+
+24. `[KBDLAYOUTS]` digits, `[MSGINA] Show why a sign-in failed`, `[BOOTLOADER]` memory that must not be mapped and `[MSGINA][OSK]` keyboard on the sign-in screen.
+    All are useful to everyone. The last one follows the other `[MSGINA]` commits.
+25. `[SDBUS]` protected storage, `[PSDK]`, `[QCOMFP]`, `[MSV1_0]`, `[WBIOSRVC]`, `[WINBIO]`, `[USERCONSENTVERIFIER]`, `[CRYPTOWINRT]`, `[MSGINA]` finger and
+    `[SYSTEMSETTINGS]`, in this order
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -123,6 +130,7 @@ For `sargo` on current master:
 | Debug log of the radio during the start of Bluetooth | arm64 in debug and release build. The host test fails on the old code and passes with the fix, also with the address and undefined behavior sanitizers. Sixteen starts in a row on the phone from RAM; analyzers, cppcheck and clang-tidy were not run; not tried in the emulator |
 | Sensor and rotation commits | arm64 in debug and release build, not built one by one; not built for amd64 and i386. Their host tests pass. Clang's analyzer ran on the changed files of the turned pictures and the desktop icons; cppcheck and clang-tidy were not run. All directions in the emulator. A person checked turning, touch, the camera and the icons on the phone. The new API and kernel tests were not run |
 | Brightness commits | arm64 in debug and release build, not built one by one; not built for amd64 and i386. Their host tests pass. The API tests for the power settings, the monitor, the System page, the service notification and the tile in the quick settings pass on the phone, and a person checked it there. cppcheck and clang-tidy ran on the changed files of the drivers and programs, but cppcheck cannot read `trayflyouts.cpp`; `-fanalyzer` was not run |
+| Fingerprint and sign-in commits | arm64 in debug and release build, amd64 and i386 in debug build, not built one by one. Their host tests pass. Clang's analyzer ran on every C and C++ file but the keyboard layouts and found no real defect; cppcheck, clang-tidy and `-fanalyzer` were not run. `VirtualKey` in the emulator: 32 failures of 486 before, none after. Setup, unlock, sign-in, a foreign finger, the lockout, the prompt and the keys work in the emulator with a pretended sensor. The fix for the message after a failed sign-in has no test |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

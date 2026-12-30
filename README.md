@@ -10,6 +10,7 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Screen | works, with vertical sync from the display hardware; the brightness can be set and follows the light, see [docs/hardware.md](docs/hardware.md#brightness) |
 | Touch | works as a touch screen with up to ten fingers; more than one is not tested yet |
 | Sensors | accelerometer, gyroscope, compass, pressure, light and proximity arrive as HID sensors; the screen turns with the phone and can be locked, see [docs/hardware.md](docs/hardware.md#sensors-and-turning-the-screen) |
+| Fingerprint sensor | set up in Settings, then unlocks and signs in; other programs can use it through WinBio and Windows Hello. **It writes to a memory that it shares with Android**, see [docs/hardware.md](docs/hardware.md#fingerprint-sensor) |
 | USB-C dock, keyboard, mouse, storage | work with and without a charger in the dock; the phone supplies 5 V when the dock has none. No HDMI and no Ethernet from the dock, see [docs/hardware.md](docs/hardware.md#usb-c-port-and-docks) |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
