@@ -25,9 +25,11 @@ Tested on one phone in one network, on 26 to 28 December 2026.
 | Phone Service | started by itself with the radio, received a text and notified, called, and worked again after a stop and start. From RAM, with the phone's own number |
 | Key tones in a call | the modem accepts them: three keys in 0.9 s. Whether the other side hears them is not tested |
 | Notifications with reply, answer and decline | in the emulator with a pretended radio; on the phone only the one for a text |
-| Answer, decline and end a call on the lock screen | in the emulator with a pretended radio; not tested on the phone |
+| Receive a call and answer it on the lock screen | a person did it on the installed system on 30 December 2026 |
+| Decline and end a call on the lock screen | in the emulator with a pretended radio; not tested on the phone |
+| Display and touch off at the ear | a person did it in a real call on 30 December 2026, see [hardware.md](hardware.md#sensors-and-turning-the-screen). A call that ends at the ear: only in the emulator, with a pretended radio and sensor |
 
-Not tested: **emergency calls**, incoming calls, answering, texts from other phones, other networks, a lost connection, the sound of the
+Not tested: **emergency calls**, texts from other phones, other networks, a lost connection, the sound of the
 ringtone, and the new app by touch on the phone. The service, the new app and the tones were also written to the internal storage on 29 December 2026, but not
 tested there yet.
 

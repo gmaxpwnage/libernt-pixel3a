@@ -97,19 +97,26 @@ new rule for flip chains.
 28. `[BOOTLOADER]` modern standby, after the device tree support. It turns sleep on for the phone.
 29. `[HOST-TESTS]` touch screen test, `[PHONE]`, `[QCOMDPU]`, `[QCOMTOUCH]`, `[SENSORSERVICE]`, `[QCMODEM]` and `[QCOMWLAN]`, each after the earlier commits of its driver
 
+**Display at the ear**
+
+30. `[WIN32K][HOST-TESTS] Leave the display off when a finger is lifted`. It is useful to every touch screen and needs nothing else.
+31. `[HOST-TESTS]` sensor tests, `[QCMODEM]` proximity sensor, `[SENSORSERVICE]` reader and `[PHONESVC]` display at the ear, in this order, after the
+    sensors, sleep and the Phone Service
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
 - **Tests that pin a fix.** The changes to `inflib`, `gdi32`, `dxgkrnl` and `d3dumdrt` have none.
 - **Guards in Wine code.** Changes to third-party code belong under `#ifdef __LIBERNT__` with the original in `#else`. The vkd3d changes do
   not have that yet.
-- **Analyzers.** cppcheck, clang-tidy and GCC's `-fanalyzer` were not run. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
+- **Analyzers.** Most commits did not have cppcheck, clang-tidy and GCC's `-fanalyzer`. For the Wi-Fi drivers Clang's analyzer and `-fanalyzer` were run, except
   `-fanalyzer` on `qcmodem/thread.c`; cppcheck and clang-tidy were not. The cellular code had Clang's analyzer on every file, and
   `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
   host tests include. The button driver had both. The camera
-  commits had Clang's analyzer on every C file, and `-fanalyzer` on what their host tests include. The storage
+  commits had Clang's analyzer on every C file, and `-fanalyzer` on what their host tests include. The commits for the display at the ear had cppcheck and
+  clang-tidy on every C file, and `-fanalyzer` on their host tests. The storage
   commits had none.
-- **Calls.** Someone has to call the phone. The microphone was tested by a person in a call; the sound of the earpiece has no recorded test.
+- **Calls.** A person received and answered a call. The microphone was tested by a person in a call; the sound of the earpiece has no recorded test.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.
 - **License of two drivers.** `qcomdwc3` and `qcomtouch` started from LiberNT templates and keep their author line and GPL-3.0.
 - **A line about AI** in the pull request, not in the commit.
@@ -140,6 +147,7 @@ For `sargo` on current master:
 | Fingerprint and sign-in commits | arm64 in debug and release build, amd64 and i386 in debug build, not built one by one. Their host tests pass. Clang's analyzer ran on every C and C++ file but the keyboard layouts and found no real defect; cppcheck, clang-tidy and `-fanalyzer` were not run. `VirtualKey` in the emulator: 32 failures of 486 before, none after. Setup, unlock, sign-in, a foreign finger, the lockout, the prompt and the keys work in the emulator with a pretended sensor. The fix for the message after a failed sign-in has no test |
 | Sleep commits | arm64 in debug and release build; the kernel, `win32k`, `powrprof`, `msgina` and the two services also for amd64 and i386. Not built one by one. Their host tests and the kernel tests for power pass, the latter in the emulator. Clang's analyzer found nothing in the new code; cppcheck, clang-tidy and `-fanalyzer` were not run. A person used sleep on the phone, and a call woke it |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
+| Display at the ear | arm64 in debug and release build, `phoneservice`, `sensorservice` and `win32k` also for amd64 and i386 in debug build; not built one by one. The host tests `sensors.*`, `phone.*` and `win32k.touch_pressed` pass. Tested in the emulator and in a call on the phone |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.
 Two gaps: Turnip cannot be built for LiberNT before the Mesa commit that adds its kernel layer, and the commits were not each linked or

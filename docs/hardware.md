@@ -47,7 +47,14 @@ The scripts did this from U-Boot before there was a driver, and still help when 
 The audio processor reads the sensors itself. `qcmodem` answers its remote calls, gives it the settings and passes the samples on; `qcomsensor` offers
 each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) finds out how the phone is held, and win32k turns the screen.
 
-- All six sensors were found on the phone, and samples arrived from all but the proximity sensor.
+- All six sensors were found on the phone, and samples arrived from all but the proximity sensor. It reports near and far in a message of its
+  own (769, a whole number), which `qcmodem` did not know until 30 December 2026. With the fix it followed a hand at
+  the earpiece on the phone, near and far twice.
+- **During a call the display and the touch screen are off while something is close to the proximity sensor**, and come back 250 ms after it is gone, also if the
+  other side has hung up meanwhile. The Phone Service does this (`base/services/phonesvc/proximity.c`) and switches the sensor on only for a call. The power
+  button turns the display on at the ear as well. A ringing call is not affected. A person
+  used it in a real call on 30 December 2026. An older installation needs new `qcmodem.sys`, `win32k.sys`,
+  `phoneservice.dll` and `sensorservice.dll`.
 - **The settings come from your own phone**: the folder `sensors` of its `persist` partition, with the factory calibration. `QCOM_SENSOR_SETTINGS_DIR` names a
   copy of it for the build. Never publish the folder or an image that was built with it.
 - **The device tree needs two nodes**: `sensors` with `compatible = "libernt,adsp-sensors"`, and `fastrpc` for the remote calls of the audio processor, with stream
@@ -58,7 +65,7 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
 - A turn needs seven surfaces of the size of the screen. Started from RAM, the phone often has memory for only six, and the turn fails with 0x80000011.
 - A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B.
 - Desktop icons that do not fit after a turn move to free places and return afterwards. The places are forgotten when Explorer restarts.
-- Missing: turning the screen off at the ear, other programs that use the gyroscope or compass, Active Edge.
+- Missing: other programs that use the gyroscope or compass, Active Edge.
 
 ## Fingerprint sensor
 
@@ -129,9 +136,9 @@ sets the flag "low power S0 idle" in the ACPI tables, which it does for a device
 - **An older installation** needs new `winload.efi`, `ntoskrnl.exe`, `win32k.sys`, `powrprof.dll`, `msgina.dll`, `phoneservice.dll`, `sensorservice.dll`, `qcmodem.sys`,
   `qcomdpu.sys`, `qcomtouch.sys` and `qcomwlan.sys`. If "Shut down" was chosen for the power button in Settings, that choice stays and has to be changed there.
 - A person used it on the phone on 30 December 2026, with LiberNT in slot B.
-- An incoming call wakes the phone. The lock screen shows it with buttons to answer, decline and end it, on the page with the password as well. This was tested
-  in the emulator with a pretended radio and is installed on the phone, but not tested there with a real call yet. It should also keep the display on during
-  the call, which is not tested at all. An older installation needs new `msgina.dll`, `phoneservice.dll` and `phone.exe`.
+- An incoming call wakes the phone. The lock screen shows it with buttons to answer, decline and end it, on the page with the password as well. A person
+  received a real call and answered it on the lock screen on 30 December 2026. Declining and ending a call there were tested only in the emulator with a
+  pretended radio. It should also keep the display on during the call, which is not tested at all. An older installation needs new `msgina.dll`, `phoneservice.dll` and `phone.exe`.
 - Not confirmed: a message that arrives during sleep, and how long a charge lasts.
 - In the live image from RAM there is no sign-in, so nothing is locked and no program stops.
 
