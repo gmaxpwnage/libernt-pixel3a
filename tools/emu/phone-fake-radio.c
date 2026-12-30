@@ -1,5 +1,5 @@
 /* A radio that only pretends, to look at the Phone Service and the Phone app in the emulator.
-   Files in \phonetest on the system drive make things happen: sms ("+1555... text"), long (the same, in two parts), part (only the second half), ring (a number), hang */
+   Files in \phonetest on the system drive make things happen: sms ("+1555... text"), long (the same, in two parts), part (only the second half), ring (a number), answer, hang */
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -38,6 +38,7 @@ static void Tick2(void)
     if (Take(L"long", B, 200)) { Split(B, &X); Deliver(B, "second half", 2, 2); Deliver(B, "First half and the ", 1, 2); }
     if (Take(L"part", B, 200)) { Split(B, &X); Deliver(B, "only half", 2, 2); }
     if (Take(L"ring", B, 80) && !St.Calls[0].State) { St.Calls[0].Id = 1; St.Calls[0].State = 2; St.Calls[0].Incoming = 1; strcpy(St.Calls[0].Number, B); }
+    if (Take(L"answer", B, 80) && St.Calls[0].State == 2) St.Calls[0].State = 3;
     if (Take(L"hang", B, 80)) ZeroMemory(&St.Calls[0], sizeof(St.Calls[0]));
     if (St.Calls[0].State == 10 && t - CallAt > 1000) St.Calls[0].State = 5;
     if (St.Calls[0].State == 5 && t - CallAt > 5000) St.Calls[0].State = 3;

@@ -1,8 +1,8 @@
 #!/bin/bash
 # probe/finger/disk.img: an installed LiberNT with the pretended sensor (or REAL=1: the real service), as install-image.sh makes it, on a disk for the emulator.
-# usage: [SWAP="Windows/path=/abs/file ..."] finger-disk.sh   then: finger-disk.sh start
+# usage: [SWAP="Windows/path=/abs/file ..."] [DISKDIR=/abs/other/directory] finger-disk.sh   then: finger-disk.sh start
 set -e
-P=$(cd "$(dirname "$0")/../.." && pwd); S=$P/probe/finger; T=$P/libernt/output-Clang-arm64-tests/modules/rostests; cd $P
+P=$(cd "$(dirname "$0")/../.." && pwd); S=${DISKDIR:-$P/probe/finger}; T=$P/libernt/output-Clang-arm64-tests/modules/rostests; cd $P
 if [ "$1" = start ]; then
   tools/emu/finger-touch.sh new
   RUN=finger tools/qemu.sh start $S/touch.img -drive if=none,id=sys,format=raw,file=$S/disk.img,cache=unsafe -device virtio-blk-pci,drive=sys,bootindex=2 -qmp unix:$P/toolchain/qemu-run-finger/qmp,server,nowait; exit

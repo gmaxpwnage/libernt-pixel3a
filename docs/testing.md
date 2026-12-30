@@ -27,6 +27,11 @@ Read a failure with `tools/failing.sh LOG TEST` and look up addresses with `tool
 restart of the service. `CMD=tools/phone-cell-send.cmd` sends more texts, one during a call. It needs a SIM card, and the texts and calls may cost money.
 **The logs in `logs/cell/` hold your phone number and texts, and the image holds the IMEI: share neither.**
 
+### Proximity sensor
+
+`CMD=tools/phone-prox.cmd MORE=proxlive tools/phone-sensors.sh NAME`, after `tools/build-probe.sh proxlive`, shows near or far in the whole screen. Someone has to
+cover the top edge of the screen by hand, twice. It ends by itself.
+
 ### Fingerprint sensor
 
 `tools/phone-finger.sh NAME` checks the driver from RAM without a finger. With `CMD=tools/phone-finger-hands.cmd` a person follows the steps on the screen and touches the
@@ -61,8 +66,8 @@ python3 tools/emu/phone-mouse.py probe/qmp 400,300
 ```
 
 The real app and service run with a pretended radio (`phone-fake-radio.c`). A text and a call arrive by themselves. Files in `X:\phonetest` make
-more happen: `sms` and `long` (a number, a space and the text), `part` (only the second half of a text), `ring` (a number) and `hang`. `log.txt` there
-lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags at points of the 800x600 screen.
+more happen: `sms` and `long` (a number, a space and the text), `part` (only the second half of a text), `ring` (a number), `answer` and `hang`. The proximity
+sensor is pretended as well, and covered while the file `near` exists. `log.txt` there lists what the app asked of the radio. `phone-mouse.py` clicks, holds and drags at points of the 800x600 screen.
 
 ### Fingerprint and sign-in without a phone
 
@@ -76,6 +81,20 @@ tools/emu/f.sh type "{win-l}" wait 3 touch 1 shot locked
 This makes an installed system on a virtual disk, because the live image has no sign-in screen. It needs a copy of your phone's partition table in
 `device-dump/partitions/gpt-primary.bin` and the test programs. The service gets a pretended sensor (`finger-fake.c`); `finger-touch.sh N` is a touch of finger N, and 0 cannot be read.
 `f.sh` types, clicks, touches and takes pictures. The fingers are forgotten at a restart.
+
+### Display at the ear without a phone
+
+```
+tools/build-probe.sh earcheck hellocheck
+tools/emu/phone-build-fake.sh
+tools/emu/touch-build-fake.sh
+tools/emu/earcheck.sh make ear
+tools/emu/earcheck.sh run ear
+```
+
+This plays calls on an installed system with modern standby and compares the display with what it should be, also with a finger on the screen. It needs the
+same as `finger-disk.sh` above, and takes about a minute for the disk and two for the run. With `SENSOR=hid`, after `tools/emu/sensor-build-fake.sh`, the emulator's
+tablet is the proximity sensor, so the real code that reads sensors runs too. `earcheck.sh swap` puts other files into a finished disk, for example an older `win32k.sys`.
 
 ### Turning the screen, touch and camera
 
@@ -104,9 +123,12 @@ there the GPU that draws is not the one that shows.
 | `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
 | `rotcheck.c` | turns the screen, directly or as the Sensor Service does; `phone-turn.cmd` runs it on the phone |
 | `sensorcheck.c` | reads every HID sensor; `phone-sensors.sh` runs it on the phone. The image and the log are private |
+| `proxlive.c` | shows live what the proximity sensor reports; `phone-prox.cmd` runs it on the phone |
+| `earcheck.c` | plays calls and checks the display at the ear, in the emulator only; `emu/earcheck.sh` runs it |
 | `brightcheck.c` | sets, reads and watches the brightness, and switches the automatic one; `phone-bright.cmd` runs it with API tests, see the head of `phone-sensors.sh` |
 | `fingercheck.c`, `hellocheck.c` | use the fingerprint sensor: the driver alone, and the way other programs do |
 | `sleepcheck.c` | starts sleep, measures the power from the battery and lists what wakes the processors; `phone-sleep.cmd` runs it with `MORE=sleepcheck tools/auto-image.sh`. While the phone charges the numbers mean nothing |
+| `emu/standby-dtb.sh` | makes a device tree that gives the emulated machine modern standby as on the phone, without a power button. It needs `dtc` in `toolchain/qemu/usr/bin` |
 | `emu/standby-flag.py` | gives the emulated PC modern standby together with its power button (`tools/qemu.sh cmd system_powerdown`), see its head |
 | `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
