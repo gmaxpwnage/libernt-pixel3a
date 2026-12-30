@@ -25,12 +25,13 @@ Tested on one phone in one network, on 26 to 28 December 2026.
 | Phone Service | started by itself with the radio, received a text and notified, called, and worked again after a stop and start. From RAM, with the phone's own number |
 | Key tones in a call | the modem accepts them: three keys in 0.9 s. Whether the other side hears them is not tested |
 | Notifications with reply, answer and decline | in the emulator with a pretended radio; on the phone only the one for a text |
+| Answer, decline and end a call on the lock screen | in the emulator with a pretended radio; not tested on the phone |
 
 Not tested: **emergency calls**, incoming calls, answering, texts from other phones, other networks, a lost connection, the sound of the
 ringtone, and the new app by touch on the phone. The service, the new app and the tones were also written to the internal storage on 29 December 2026, but not
 tested there yet.
 
-Not there yet: loudspeaker and volume during a call, echo cancelling, IPv6, calls without LTE (2G and 3G), notifications on the lock screen.
+Not there yet: loudspeaker and volume during a call, echo cancelling, IPv6, calls without LTE (2G and 3G), texts on the lock screen.
 
 **Do not rely on this for emergency calls.**
 
