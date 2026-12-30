@@ -1,5 +1,5 @@
 import socket,json,sys,time
-# phone-mouse.py qmp-socket x,y [x,y ...]: clicks at points of an 800x600 screen; "hold:x,y" presses for 0.9 s; "drag:x,y,x,y"; "right:x,y"
+# phone-mouse.py qmp-socket x,y [x,y ...]: clicks at points of an 800x600 screen; "hold:x,y" presses for 0.9 s; "drag:x,y,x,y"; "right:x,y"; "move:x,y"
 s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); f=s.makefile('rw')
 def cmd(n,**a):
     f.write(json.dumps({'execute':n,'arguments':a})+'\n'); f.flush()
@@ -11,7 +11,9 @@ def move(x,y): cmd('input-send-event',events=[{'type':'abs','data':{'axis':a,'va
 def btn(b,d): cmd('input-send-event',events=[{'type':'btn','data':{'button':b,'down':d}}]); time.sleep(.12)
 for a in sys.argv[2:]:
     k,_,p=a.rpartition(':'); v=[int(c) for c in p.split(',')]
-    move(*v[:2]); b='right' if k=='right' else 'left'; btn(b,True)
+    move(*v[:2])
+    if k=='move': continue
+    b='right' if k=='right' else 'left'; btn(b,True)
     if k=='hold': time.sleep(.9)
     if k=='drag':
         for i in range(1,9): move(v[0]+(v[2]-v[0])*i/8,v[1]+(v[3]-v[1])*i/8)
