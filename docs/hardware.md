@@ -102,8 +102,8 @@ quick settings work.
 
 `qcombtn` shows the three buttons to LiberNT as a small keyboard and a power button. A person pressed all three on 26 December 2026.
 
-- A short press of the power button locks the phone and puts it to sleep, the next press wakes it. The system decides that, the driver only reports the press.
-  See [Sleep](#sleep).
+- By default a short press of the power button locks the phone and puts it to sleep, and the next press wakes it, see [Sleep](#sleep). Settings can choose another
+  action. The system decides that, the driver only reports the press.
 - A volume button that is held repeats. Each step changes the volume by 2%.
 - **Only touch channels of the SPMI arbiter that the owner table (c40a700, 4 bytes each, low 3 bits) gives to this processor.** Reading a channel of another
   processor, for example channel 0 at c600100, stops the phone.
@@ -111,7 +111,8 @@ quick settings work.
 
 ## Sleep
 
-Sleep is Windows' modern standby: the processors go on, everything else rests. Calls and messages still arrive. The kernel turns it on if the boot loader
+Sleep works, and it is the default action of the power button. It is Windows' modern standby: the processors go on, most other parts rest, and the modem still
+receives calls. The kernel turns it on if the boot loader
 sets the flag "low power S0 idle" in the ACPI tables, which it does for a device with a battery whose processors have idle states.
 
 - The power button, Start > Sleep, a program or the sleep timeout start it. The display goes off, the screen is locked and the desktop programs stop. A program

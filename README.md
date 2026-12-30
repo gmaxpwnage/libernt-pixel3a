@@ -16,7 +16,8 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
 | Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing worked in a RAM session; the radio starts in the background, about 20 seconds after the start, and came up in sixteen of sixteen starts from RAM; no audio for calls, see [docs/bluetooth.md](docs/bluetooth.md) |
 | Cellular | LTE data over IPv4, text messages and calls over LTE, the microphone works in a call; a service receives calls and texts while the app is closed, tested only with the phone's own number, see [docs/cellular.md](docs/cellular.md) |
-| Buttons | power (shuts down), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
+| Buttons | power (locks and sleeps, or wakes), volume up and volume down work, see [docs/hardware.md](docs/hardware.md#buttons) |
+| Sleep | works, and is what the power button does by default; Wi-Fi stays connected and a call wakes the phone; about 440 mW asleep, or 540 mW with Wi-Fi connected, instead of 1230 mW with the display on, see [docs/hardware.md](docs/hardware.md#sleep) |
 | Sound | programs play on the bottom loudspeaker, in mono, with a working volume control; quieter than in Android on purpose, silent during calls, no recording, see [docs/hardware.md](docs/hardware.md#sound) |
 | Internal storage | works, about 40 MB/s; LiberNT can be installed in slot B and start without a computer, see [docs/storage.md](docs/storage.md) |
 | Battery | charge, voltage, power, temperature and external power are reported, also with the cable out; shuts down on a low, empty or overheated battery; charging below 100% is not yet tried, see [docs/hardware.md](docs/hardware.md#battery) |

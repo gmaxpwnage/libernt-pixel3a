@@ -27,7 +27,10 @@ The numbers vary between runs: another one sent 212 Mbit/s on 5 GHz. A scan duri
 
 Not tested: channels of 40 MHz, channels with radar, long connections, a lost access point, and restarting the radio after its firmware fails.
 
-Not there yet: channels of 160 MHz, power saving, hidden networks, TKIP, WPA3, and following an access point to another channel.
+Not there yet: channels of 160 MHz, hidden networks, TKIP, WPA3, and following an access point to another channel.
+
+The radio follows the power saving mode of the system. While the phone sleeps and no network is joined, its firmware is off, see
+[hardware.md](hardware.md#sleep).
 
 ## Address
 
