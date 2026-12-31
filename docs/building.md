@@ -20,6 +20,9 @@ libernt-pixel3a/
    Ninja in `ninja`, RosBE's LLVM in `home/.local/opt/rosbe/llvm`, and a Python environment with Mako and PyYAML in `venv`.
 4. Run `tools/configure-release.sh`, then `TREE=release tools/build-target.sh bootcd`.
 
+The script selects the target profile **Google Pixel 3a** (`-DLNTCONFIG_PROFILE=profile_pixel3a`), which sets `PIXEL3A_SUPPORT`. Without it, an ARM64 build has
+none of the drivers of this phone, no Phone app and no firmware import. An existing build folder needs the option once.
+
 `MESA_GALLIUM_FROM_SOURCE=ON` builds Mesa from the checkout.
 
 For [Bluetooth](bluetooth.md), add the phone's Bluetooth address to the U-Boot device tree.
