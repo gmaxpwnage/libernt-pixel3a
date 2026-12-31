@@ -25,8 +25,7 @@ partitions can stop the phone for good or lose its radio calibration, so change 
 Build the U-Boot for tests from [booting.md](booting.md) with `sargo-log-readout.config` and save it as `probe/uboot-sargo-wifi.img`. The scripts
 need its commands.
 
-1. For a fresh installation, prepare the [Bluetooth firmware](bluetooth.md#preparation) first if you want Bluetooth.
-   Build the installation and the U-Boot for `boot_b`:
+1. Build the installation and the U-Boot for `boot_b`:
    ```
    tools/install-image.sh probe/onboard $PWD/tools/hands-on.inf
    tools/uboot-onboard.sh
@@ -47,8 +46,10 @@ need its commands.
    tools/part-write.py boot_b probe/uboot-onboard.img
    ```
 5. Restart into the stock bootloader (hold power and volume down) and run `fastboot set_active b` and `fastboot reboot`.
+   The first start [copies the firmware from Android in slot A](building.md#firmware), and the phone restarts once by itself.
 
-The stock bootloader refuses to write `system_b` and `vendor_b` itself. Never share the images: they hold Qualcomm's firmware.
+The stock bootloader refuses to write `system_b` and `vendor_b` itself. The images hold no firmware, but the boot
+files name your phone's disk and partition, so they only start on your phone. An image with Bluetooth's U-Boot also has its Bluetooth address.
 
 When [updating Bluetooth on an existing installation](bluetooth.md#internal-storage), keep a second set of backups.
 Running `tools/install-image.sh` creates a fresh filesystem and registry. Writing that image to `system_b` replaces the installed system and its files.

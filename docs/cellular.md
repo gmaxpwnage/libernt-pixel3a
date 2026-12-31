@@ -50,8 +50,8 @@ Not there yet: loudspeaker and volume during a call, echo cancelling, IPv6, call
 
 ## Firmware
 
-Besides the files for [Wi-Fi](wifi.md#firmware), `QCOM_MODEM_FIRMWARE_DIR` needs `ipa_fws.*` (packet engine) and `adsp.*` (audio processor), each an
-`.mdt` with its `.b*` files, from your own phone. Without `adsp.*` data and texts work and dialing is
+Besides the files for [Wi-Fi](wifi.md#firmware), this needs `ipa_fws.*` (packet engine) and `adsp.*` (audio processor), each an
+`.mdt` with its `.b*` files. An installed LiberNT [copies them from the phone's Android](building.md#firmware). Without `adsp.*` data and texts work and dialing is
 refused, but an incoming call can crash the modem.
 
 ## Try it

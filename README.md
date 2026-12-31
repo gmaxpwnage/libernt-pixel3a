@@ -52,8 +52,10 @@ you don't trust.
 
 ## Never publish
 
-Images built with the GPU or modem firmware contain files that belong to Qualcomm. **Images with the modem firmware also hold the IMEI and radio
-calibration of the phone they came from.** Logs of a Wi-Fi scan name the networks around you. `device-dump/` holds files from a phone, which can include its
+A normal build contains no firmware: LiberNT [copies it from the phone's own Android](docs/building.md#firmware) at the first start.
+Images built with one of the firmware options, or with `tools/private-firmware.sh`, contain files that belong to Qualcomm, Google and others.
+**With the modem firmware they also hold the IMEI and radio calibration of the phone they came from.** The same is true for a copy of an installed
+system. `tools/check-free.py files.lst` looks for such files in the list of an image. Logs of a Wi-Fi scan name the networks around you. `device-dump/` holds files from a phone, which can include its
 serial number, IMEI and radio calibration. `.gitignore` covers both; keep it that way.
 
 ## AI assistance

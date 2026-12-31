@@ -40,8 +40,8 @@ each start.
 
 ## Firmware
 
-The files come from your own phone while it runs rooted Android. Put them into one folder and configure with
-`-DQCOM_MODEM_FIRMWARE_DIR=<folder>`:
+An installed LiberNT [copies the files from the phone's Android](building.md#firmware) at the first start. For tests from RAM, take them from your own phone
+while it runs rooted Android and put them into `device-dump/modem-fw`:
 
 | File | From |
 |---|---|

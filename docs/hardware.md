@@ -55,8 +55,8 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
   button turns the display on at the ear as well. A ringing call is not affected. A person
   used it in a real call on 30 December 2026. An older installation needs new `qcmodem.sys`, `win32k.sys`,
   `phoneservice.dll` and `sensorservice.dll`.
-- **The settings come from your own phone**: the folder `sensors` of its `persist` partition, with the factory calibration. `QCOM_SENSOR_SETTINGS_DIR` names a
-  copy of it for the build. Never publish the folder or an image that was built with it.
+- **The settings come from your own phone**: the folder `sensors` of its `persist` partition, with the factory calibration. An installed LiberNT
+  [copies it](building.md#firmware) at the first start. Never publish the folder or an image that holds it.
 - **The device tree needs two nodes**: `sensors` with `compatible = "libernt,adsp-sensors"`, and `fastrpc` for the remote calls of the audio processor, with stream
   1803. The U-Boot fork has both. An older U-Boot in `boot_b` has to be replaced, or LiberNT finds no sensors.
 - The screen can be locked in Settings, in the quick settings or with Win+O. Which programs count for the rotation preferences, the angles at which the
@@ -75,8 +75,8 @@ compares the fingers. LiberNT never sees a picture of a finger, only the program
 - **It writes to the eMMC's replay protected memory (RPMB), which it shares with Android in slot A.** A finger can only be saved with a token of Android's gatekeeper, and
   gatekeeper keeps its own table there. The driver never programs a key. Whether Android's screen lock still works afterwards was not tested, so know your way back
   into Android before you set up a finger.
-- **The program comes from your own phone**: `fpctzappfingerprint.*`. `QCOM_FINGERPRINT_FIRMWARE_DIR` names a folder with a copy for the build. Never publish the
-  files or an image that was built with them.
+- **The program comes from your own phone**: `fpctzappfingerprint.*`. An installed LiberNT [copies it](building.md#firmware) at the first start. Never publish the
+  files or an image that holds them.
 - **The device tree needs the node** `fingerprint` with `compatible = "fpc,fpc1022"`. The U-Boot fork has it. An older U-Boot in `boot_b` has to be replaced.
 - The Windows Biometric Service (`base/services/wbiosrvc`) shares the sensor and knows which finger belongs to whom. A finger needs an account with a password; the
   password is not stored. After five wrong touches only the password works.

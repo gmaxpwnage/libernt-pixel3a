@@ -1,5 +1,5 @@
 #!/bin/bash
-# LiberNT for the phone's own storage: OUT/vendor_b.img (boot files, FAT) and OUT/system_b.img (Windows folder, NTFS). Private: holds Qualcomm firmware.
+# LiberNT for the phone's own storage: OUT/vendor_b.img (boot files, FAT) and OUT/system_b.img (Windows folder, NTFS). Without firmware, which fwimport.exe takes from the phone at the first start. The boot files name the partition and disk of this one phone.
 # usage: [SWAP="Windows/path=/abs/file ..."] [MORE="program ..."] [SCRIPT=/abs/script.cmd] install-image.sh outdir [extra.inf ...]
 # SCRIPT runs at sign-in and gets ramlog.sys, as in auto-image.sh; without it the image is for normal use
 set -e

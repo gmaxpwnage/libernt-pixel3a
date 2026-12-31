@@ -10,18 +10,16 @@ Use the `sargo` branches and the release build from [building](building.md). Run
 
 1. Save the binary Android device tree from this phone as `device-dump/live.dtb`. It must contain the stock `bt_addr` string.
    Keep the dump and generated boot images private. Each boot image contains the address of this particular phone.
-2. Put the decompressed files `crbtfw21.tlv` and `crnv21.bin` from the local linux-firmware QCA package in `device-dump/bt/`.
-   Keep the firmware and system images out of Git.
-3. Configure the existing ARM64 release build and refresh the file lists.
+2. An installed LiberNT [copies the firmware from the phone's Android](building.md#firmware). Only for tests from RAM, put the decompressed files
+   `crbtfw21.tlv` and `crnv21.bin` from your phone or from linux-firmware in `device-dump/bt/`, and add them with `tools/private-firmware.sh`.
+   The tests below used the files from linux-firmware. The phone's own ones are newer and were not tried on the radio with LiberNT.
+3. Build the drivers and refresh the file lists.
 
    ```sh
-   HOME="$PWD/toolchain/home" PATH="$PWD/toolchain/cmake/bin:$PWD/toolchain/ninja:$PATH" \
-     cmake -DQCA_BT_FIRMWARE_DIR="$PWD/device-dump/bt" libernt/output-Clang-arm64-release
    TREE=release tools/build-target.sh qcah4 qcmodem qcomtouch bootloadercd preinstall_files preinstall_list
    ```
 
-4. Check the image for `Windows/inf/qcah4.inf`, `Windows/system32/drivers/qcah4.sys` and both firmware files under
-   `Windows/system32/drivers/qca/`. The Bluetooth, modem and touch drivers share clock and power registers. Build them together.
+4. Check the image for `Windows/inf/qcah4.inf` and `Windows/system32/drivers/qcah4.sys`. The Bluetooth, modem and touch drivers share clock and power registers. Build them together.
 
 The helper adds a `qca,wcn3990` node with the Bluetooth address in little-endian order. Set `DTC_DIR` to the directory
 containing U-Boot's built `dtc` and `fdtoverlay` when building out of tree.
