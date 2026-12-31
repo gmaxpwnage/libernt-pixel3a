@@ -103,6 +103,12 @@ new rule for flip chains.
 31. `[HOST-TESTS]` sensor tests, `[QCMODEM]` proximity sensor, `[SENSORSERVICE]` reader and `[PHONESVC]` display at the ear, in this order, after the
     sensors, sleep and the Phone Service
 
+**Services for every device**
+
+32. `[WBIOSRVC][WINBIO][QCOMFP] Work with every sensor that has Windows' adapters`, after the fingerprint sensor. `[PHONESVC][PHONE][QCMODEM] Work with the radio of
+    any driver`, after the Phone Service. `[PHONESVC][SENSORSERVICE][QCOMSENSOR] Read proximity sensors by the HID usage tables`, after the display at the ear.
+    None of them has run on the phone yet, only in the emulator with pretended hardware.
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -114,7 +120,8 @@ new rule for flip chains.
   `-fanalyzer` on the part of `qcmodem` that does not depend on LiberNT. The sound code had Clang's analyzer on every file, and `-fanalyzer` on what its
   host tests include. The button driver had both. The camera
   commits had Clang's analyzer on every C file, and `-fanalyzer` on what their host tests include. The commits for the display at the ear had cppcheck and
-  clang-tidy on every C file, and `-fanalyzer` on their host tests. The storage
+  clang-tidy on every C file, and `-fanalyzer` on their host tests. The commits that make the services work with other devices had cppcheck and clang-tidy on
+  every C and C++ file, and `-fanalyzer` on the host test of the fingerprint adapters. The storage
   commits had none.
 - **Calls.** A person received and answered a call. The microphone was tested by a person in a call; the sound of the earpiece has no recorded test.
 - **A legal name.** LiberNT asks for the contributor's real name and address in the commits.

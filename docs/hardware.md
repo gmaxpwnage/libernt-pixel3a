@@ -78,8 +78,13 @@ compares the fingers. LiberNT never sees a picture of a finger, only the program
 - **The program comes from your own phone**: `fpctzappfingerprint.*`. An installed LiberNT [copies it](building.md#firmware) at the first start. Never publish the
   files or an image that holds them.
 - **The device tree needs the node** `fingerprint` with `compatible = "fpc,fpc1022"`. The U-Boot fork has it. An older U-Boot in `boot_b` has to be replaced.
-- The Windows Biometric Service (`base/services/wbiosrvc`) shares the sensor and knows which finger belongs to whom. A finger needs an account with a password; the
-  password is not stored. After five wrong touches only the password works.
+- Nothing above the driver knows this sensor. `qcomfp` has the biometric driver interface of Windows, and its INF names the engine adapter of the chip
+  (`qcomfpengine.dll`) and the sensor and storage adapters that come with LiberNT. The Windows Biometric Service (`base/services/wbiosrvc`) works the same way with
+  the driver and adapters of another sensor, see `docs/services/biometric-sensors.md` in LiberNT.
+- The service knows which finger belongs to whom. A finger needs an account with a password; the password is not stored. After five wrong touches only the
+  password works.
+- **Fingers that were set up before this change have to be set up again.** The first new finger removes the old templates from the sensor's store. An older
+  installation also needs the registry entries of the new `qcomfp.inf`.
 - Other programs use `winbio.dll`, `UserConsentVerifier` and `KeyCredentialManager`. The keys (RSA, 2048 bits) lie in a file that only the system account can read, not
   in hardware.
 - The sign-in screen has a button for the on-screen keyboard, so that a password can be entered without a USB keyboard.

@@ -1,13 +1,15 @@
 #!/bin/bash
-# probe/finger/disk.img: an installed LiberNT with the pretended sensor (or REAL=1: the real service), as install-image.sh makes it, on a disk for the emulator.
+# probe/finger/disk.img: an installed LiberNT with the pretended sensor (or REAL=1: only the real driver), as install-image.sh makes it, on a disk for the emulator.
 # usage: [SWAP="Windows/path=/abs/file ..."] [DISKDIR=/abs/other/directory] finger-disk.sh   then: finger-disk.sh start
 set -e
 P=$(cd "$(dirname "$0")/../.." && pwd); S=${DISKDIR:-$P/probe/finger}; T=$P/libernt/output-Clang-arm64-tests/modules/rostests; cd $P
 if [ "$1" = start ]; then
   tools/emu/finger-touch.sh new
-  RUN=finger tools/qemu.sh start $S/touch.img -drive if=none,id=sys,format=raw,file=$S/disk.img,cache=unsafe -device virtio-blk-pci,drive=sys,bootindex=2 -qmp unix:$P/toolchain/qemu-run-finger/qmp,server,nowait; exit
+  truncate -s 1M $S/empty.img # the first drive is read-only, and the pretended sensor keeps its fingers on the touch disk
+  RUN=finger tools/qemu.sh start $S/empty.img -drive if=none,id=finger,format=raw,file=$P/probe/finger/touch.img,cache=unsafe -device virtio-blk-pci,drive=finger -drive if=none,id=sys,format=raw,file=$S/disk.img,cache=unsafe -device virtio-blk-pci,drive=sys,bootindex=2 -device edu -qmp unix:$P/toolchain/qemu-run-finger/qmp,server,nowait; exit
 fi
-[ -n "$REAL" ] || SWAP="Windows/system32/wbiosrvc.dll=$S/wbiosrvc-fake.dll $SWAP"
+[ -n "$REAL" ] || export UNSIGNED=1
+[ -n "$REAL" ] || SWAP="Windows/system32/drivers/qcomfp.sys=$P/probe/finger/qcomfp-fake.sys Windows/inf/qcomfp.inf=$P/probe/finger/qcomfp-fake.inf $SWAP"
 for f in $P/probe/hellocheck.exe $T/apitests/winbio/winbio_apitest.exe $T/apitests/secur32/secur32_apitest.exe $T/winetests/cryptowinrt/cryptowinrt_winetest.exe \
   $T/winetests/windows.security.credentials.ui.userconsentverifier/windows_security_credentials_ui_userconsentverifier_winetest.exe; do n=$(basename $f); SWAP="$SWAP Users/Public/${n/windows_security_credentials_ui_userconsentverifier/consent}=$f"; done
 SWAP="$SWAP" tools/install-image.sh $S/install | tail -3

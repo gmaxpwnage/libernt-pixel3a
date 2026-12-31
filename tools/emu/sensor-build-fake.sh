@@ -14,7 +14,7 @@ put('#include "drivers/hid/qcomtouch/report.h"','#include <hidusage.h>\n#include
 put('static TOUCH_CONTACTS FakeContacts;\n','')
 s,n=re.subn(r'    UCHAR Object\[.*?Information = sizeof\(Report\);\n','''    SENSOR_INPUT_REPORT Report = { SENSOR_REPORT_ID(QcSensorProximity), SENSOR_STATE_READY, SENSOR_EVENT_DATA_UPDATED };
 
-    Report.Present = Tablet[0] & 1;
+    Report.OutOfRange = !(Tablet[0] & 1);
     RtlCopyMemory(Irp->UserBuffer, &Report, SensorInputLength(QcSensorProximity));
     Irp->IoStatus.Information = SensorInputLength(QcSensorProximity);
 ''',s,flags=re.S); assert n==1

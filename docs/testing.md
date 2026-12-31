@@ -79,8 +79,23 @@ tools/emu/f.sh type "{win-l}" wait 3 touch 1 shot locked
 ```
 
 This makes an installed system on a virtual disk, because the live image has no sign-in screen. It needs a copy of your phone's partition table in
-`device-dump/partitions/gpt-primary.bin` and the test programs. The service gets a pretended sensor (`finger-fake.c`); `finger-touch.sh N` is a touch of finger N, and 0 cannot be read.
-`f.sh` types, clicks, touches and takes pictures. The fingers are forgotten at a restart.
+`device-dump/partitions/gpt-primary.bin` and the test programs. The service, the adapters, the INF and the upper half of the driver are the real ones; only the sensor
+behind them is pretended (`finger-fake.c`), on the emulator's test device `edu`. `finger-touch.sh N` is a touch of finger N, and 0 cannot be read. `f.sh` types, clicks,
+touches and takes pictures. The fingers stay after a restart inside the system, and `finger-disk.sh start` forgets them.
+
+The pretended driver is not in the build's catalog, so this disk starts with `nointegritychecks` (`UNSIGNED=1` of `install-image.sh`). Never use that for the phone.
+
+### Phone Service with another radio
+
+```
+tools/emu/cell-build-fake.sh
+REAL=1 UNSIGNED=1 SWAP="Windows/system32/drivers/cellfake.sys=$PWD/probe/finger/cellfake.sys Windows/inf/cellfake.inf=$PWD/probe/finger/cellfake.inf" tools/emu/finger-disk.sh
+tools/emu/finger-disk.sh start
+```
+
+`cell-fake.c` is a small driver with nothing but the interface of `libernt/drivers/cellradio.h`, so the unchanged service and app run with a radio that is not the
+phone's. A dialled number rings and answers, calls back 6 s after the end, and a sent text gets a reply. At the very first start after the driver was installed the
+service does not start by itself (`sc start phonesvc`); from the next start on it does.
 
 ### Display at the ear without a phone
 

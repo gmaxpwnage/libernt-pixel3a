@@ -32,7 +32,7 @@ make)
   fi
   for f in $L $H probe/earcheck.exe; do [ -f $f ] || { echo "no $f"; exit 1; }; done
   [ -f probe/ear/standby.dtb ] || tools/emu/standby-dtb.sh probe/ear/standby.dtb || exit 1
-  REAL=1 DISKDIR=$D SWAP="Windows/system32/phoneservice.dll=$P/$L Windows/system32/drivers/hidusb.sys=$P/$H $E $SWAP" tools/emu/finger-disk.sh 2>&1 | tail -1 || exit 1
+  REAL=1 UNSIGNED=1 DISKDIR=$D SWAP="Windows/system32/phoneservice.dll=$P/$L Windows/system32/drivers/hidusb.sys=$P/$H $E $SWAP" tools/emu/finger-disk.sh 2>&1 | tail -1 || exit 1
   truncate -s 1M $D/empty.img;;
 swap) # into the finished disk, in seconds
   shift 2; [ -f $D/disk.img ] || { echo "make the disk first"; exit 1; }; I=$D/install/system_b.img; for f in "$@"; do echo "${f//@/ }"; done > $D/swap.lst

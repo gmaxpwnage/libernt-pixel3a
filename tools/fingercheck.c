@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <winbio_ioctl.h>
-#include <libernt/drivers/fingerprint.h>
+#include "../libernt/drivers/biometrics/qcomfp/fingerprint.h"
 
 static HANDLE Device;
 

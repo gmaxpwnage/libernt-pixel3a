@@ -101,7 +101,7 @@ static BOOL Open(void)
         if (HidD_GetPreparsedData(File, &Data))
         {
             HidP_GetCaps(Data, &Caps);
-            if (Caps.UsagePage == PAGE && Caps.Usage == 0x11)
+            if (Caps.UsagePage == PAGE && Caps.Usage == 0x12)
                 return TRUE;
             HidD_FreePreparsedData(Data);
         }
@@ -144,12 +144,13 @@ int main(int Count, char **Arguments)
         }
         if (WaitForSingleObject(Over.hEvent, 50) == WAIT_OBJECT_0)
         {
-            LONG Value = 0;
+            LONG Value = 0; /* the field says out of range */
 
             Pending = FALSE;
             if (GetOverlappedResult(File, &Over, &Got, FALSE) &&
-                HidP_GetUsageValue(HidP_Input, PAGE, 0, 0x4b1, (PULONG)&Value, Data, Report, Caps.InputReportByteLength) == HIDP_STATUS_SUCCESS)
+                HidP_GetUsageValue(HidP_Input, PAGE, 0, 0x4b3, (PULONG)&Value, Data, Report, Caps.InputReportByteLength) == HIDP_STATUS_SUCCESS)
             {
+                Value = !Value;
                 printf("%6lu ms: %s%s\n", GetTickCount() - Start, Value ? "NEAR" : "far", Asked ? " (told after switching on)" : " (told by itself)");
                 fflush(NULL);
                 if (State != -1 && Value != State && ++Changes == 4)

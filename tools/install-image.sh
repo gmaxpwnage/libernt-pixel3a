@@ -16,6 +16,8 @@ t, n = re.subn(r'(\{354fa6e5-[^\n]*\\(?:11|21)000001","Element",0x1,)[^\n]*', la
 assert n == 2, n
 open(sys.argv[3], 'w').write(t)
 E2
+# UNSIGNED=1, for the emulator only: starts drivers that are not in the build's catalog (nointegritychecks)
+[ -z "$UNSIGNED" ] || echo 'BCD,"BCD00000000\Objects\{354fa6e5-5e45-49af-91bf-1fd2754e470a}\Elements\16000048","Element",0x1,01' >> $D/bcd.inf
 $H/utf16le $D/bcd.inf $D/bcd16.inf; $H/mkhive -h:BCD -u -d:$D $D/bcd16.inf > $D/bcd.log
 rm -f $OUT/vendor_b.img $OUT/system_b.img
 $H/fatten $OUT/vendor_b.img -format 1572864 fat32 LIBERNTBOOT -mkdir EFI -mkdir EFI/BOOT -mkdir EFI/LiberNT -mkdir EFI/LiberNT/Boot \

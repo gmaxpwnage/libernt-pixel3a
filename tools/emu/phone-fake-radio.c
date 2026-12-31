@@ -3,9 +3,9 @@
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
-#include <libernt/drivers/qccell.h>
+#include <libernt/drivers/cellradio.h>
 #include "radio.h"
-static QCCELL_STATUS St; static ULONG Next, State = 1; static DWORD CallAt, SendAt, ReplyAt; static QCCELL_MESSAGE Queue[32]; static ULONG Count; static CHAR Peer[90]; static CHAR LastPeer[90];
+static CELLRADIO_STATUS St; static ULONG Next, State = 1; static DWORD CallAt, SendAt, ReplyAt; static CELLRADIO_MESSAGE Queue[32]; static ULONG Count; static CHAR Peer[90]; static CHAR LastPeer[90];
 static void Note(const char *T) { HANDLE F = CreateFileW(L"\\phonetest\\log.txt", FILE_APPEND_DATA, 7, NULL, OPEN_ALWAYS, 0, NULL); DWORD B; WriteFile(F, T, (DWORD)strlen(T), &B, NULL); CloseHandle(F); }
 static BOOL Take(PCWSTR Name, char *Text, DWORD Size)
 {
@@ -19,7 +19,7 @@ static BOOL Take(PCWSTR Name, char *Text, DWORD Size)
 static UCHAR Bcd(int v) { return (UCHAR)((v % 10) << 4 | v / 10); }
 static void Deliver(const char *From, const char *Text, int Part, int Parts)
 {
-    QCCELL_MESSAGE *M = &Queue[Count]; UCHAR *p = M->Pdu; SYSTEMTIME t; int n = 0, i, d = 0, L = (int)strlen(Text); const char *f = From + (*From == '+');
+    CELLRADIO_MESSAGE *M = &Queue[Count]; UCHAR *p = M->Pdu; SYSTEMTIME t; int n = 0, i, d = 0, L = (int)strlen(Text); const char *f = From + (*From == '+');
     if (Count == 32) return; GetSystemTime(&t);
     p[n++] = Parts > 1 ? 0x44 : 0x04; d = (int)strlen(f); p[n++] = (UCHAR)d; p[n++] = 0x91;
     for (i = 0; i < d; i += 2) p[n++] = (UCHAR)((i + 1 < d ? f[i + 1] - '0' : 15) << 4 | (f[i] - '0'));
@@ -48,27 +48,27 @@ static void Tick2(void)
 }
 static void Tick(void) { static int First; Tick2(); if (!First++) ++State; }
 HANDLE RadioOpen(VOID) { CreateDirectoryW(L"\\phonetest", NULL); return CreateEventW(NULL, TRUE, FALSE, NULL); }
-BOOL RadioGetStatus(HANDLE R, PQCCELL_STATUS S) { *S = St; return TRUE; }
-BOOL RadioReadMessage(HANDLE R, PQCCELL_MESSAGE M) { if (!Count) return FALSE; *M = Queue[0]; MoveMemory(Queue, Queue + 1, --Count * sizeof(*M)); return TRUE; }
+BOOL RadioGetStatus(HANDLE R, PCELLRADIO_STATUS S) { *S = St; return TRUE; }
+BOOL RadioReadMessage(HANDLE R, PCELLRADIO_MESSAGE M) { if (!Count) return FALSE; *M = Queue[0]; MoveMemory(Queue, Queue + 1, --Count * sizeof(*M)); return TRUE; }
 BOOL RadioWait(HANDLE R, HANDLE Wake, DWORD Ms, PDWORD Seen)
 {
     DWORD s = GetTickCount();
     while (State == *Seen && GetTickCount() - s < Ms) { if (WaitForSingleObject(Wake, 100) == WAIT_OBJECT_0) break; Tick(); }
     *Seen = State; return TRUE;
 }
-DWORD RadioRequest(HANDLE R, const QCCELL_REQUEST *Q, PDWORD N)
+DWORD RadioRequest(HANDLE R, const CELLRADIO_REQUEST *Q, PDWORD N)
 {
     char B[200]; int i, n;
     *N = ++Next; sprintf(B, "request %lu call %lu number %s length %u\r\n", Q->Kind, Q->Call, Q->Number, Q->Length); Note(B);
     switch (Q->Kind)
     {
-        case QccellDial: strcpy(St.Calls[0].Number, Q->Number); St.Calls[0].Id = 1; St.Calls[0].Incoming = 0; St.Calls[0].State = 10; CallAt = GetTickCount(); break;
-        case QccellAnswer: St.Calls[0].State = 3; break;
-        case QccellEnd: ZeroMemory(&St.Calls[0], sizeof(St.Calls[0])); break;
-        case QccellSendMessage: /* service center, flags, reference, length, type, digits */
+        case CellRadioDial: strcpy(St.Calls[0].Number, Q->Number); St.Calls[0].Id = 1; St.Calls[0].Incoming = 0; St.Calls[0].State = 10; CallAt = GetTickCount(); break;
+        case CellRadioAnswer: St.Calls[0].State = 3; break;
+        case CellRadioEnd: ZeroMemory(&St.Calls[0], sizeof(St.Calls[0])); break;
+        case CellRadioSendMessage: /* service center, flags, reference, length, type, digits */
             n = Q->Pdu[Q->Pdu[0] + 3]; LastPeer[0] = '+'; for (i = 0; i < n; ++i) LastPeer[1 + i] = (CHAR)('0' + ((Q->Pdu[Q->Pdu[0] + 5 + i / 2] >> (i % 2 * 4)) & 15)); LastPeer[1 + n] = 0;
             SendAt = GetTickCount(); return 0;
-        case QccellSendTones: St.RequestDone[2] = Next; ++State; return 0;
+        case CellRadioSendTones: St.RequestDone[2] = Next; ++State; return 0;
     }
     St.RequestDone[0] = Next; ++State; return 0;
 }
