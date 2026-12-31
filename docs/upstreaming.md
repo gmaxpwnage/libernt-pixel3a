@@ -75,7 +75,8 @@ new rule for flip chains.
 
 19. `[WIN32K] Filter pointer messages by the message a program gets` and `[SHELL32] Keep desktop icons visible and apart when the display turns`. Both are
     useful to everyone and need nothing else.
-20. `[DXGKRNL][SOFTGPU][DWM]` turned pictures, then `[WIN32K][USER32]` automatic rotation
+20. `[WIN32K][USER32]` automatic rotation. The turned pictures of `[DXGKRNL][SOFTGPU][DWM]` are no longer needed: upstream turns displays itself since `f6f05e6f4ad`, and
+    `[DXGKRNL][SOFTGPU][DWM] Leave the turning of the picture to upstream` removes ours.
 21. `[QCOMTOUCH]` touch screen, `[QCMODEM]` sensors, `[QCOMSENSOR]`, `[SENSORSERVICE]`, `[EXPLORER][SYSTEMSETTINGS]` and `[CAMERA][QCOMCAM]`, in this order
 
 **Brightness**

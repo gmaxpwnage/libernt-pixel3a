@@ -13,7 +13,7 @@
 #include <string.h>
 
 #define NAME "rotcheck"
-#define REPORT "X:\\rotcheck.txt"
+#define REPORT "\\rotcheck.txt" /* on the system drive */
 
 static SERVICE_STATUS_HANDLE Handle;
 static ULONG Wanted;
@@ -41,7 +41,8 @@ static DWORD WINAPI Handler(DWORD Control, DWORD Type, void *Data, void *Context
 static void WINAPI ServiceMain(DWORD Count, char **Arguments)
 {
     SERVICE_STATUS Status = { SERVICE_WIN32_OWN_PROCESS, SERVICE_RUNNING };
-    FILE *File = fopen(REPORT, "a");
+    char Path[MAX_PATH];
+    FILE *File = fopen(strcat(strcpy(Path, getenv("SystemDrive")), REPORT), "a");
     char Text[200];
     ULONG Start = GetTickCount();
     BOOL Present, Turned;

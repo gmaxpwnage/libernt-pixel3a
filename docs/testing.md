@@ -116,7 +116,7 @@ tablet is the proximity sensor, so the real code that reads sensors runs too. `e
 `tools/emu/turn-icons.cmd` as `RUNFILE`, with `PROGS="runtests rotcheck"`, fills the desktop and turns the screen in every direction. The emulator's window shows the
 panel, so a turned picture lies on its side, while the positions of its mouse follow the turned picture. `touch-build-fake.sh` makes the emulator's tablet a touch
 screen with one finger, and `camera-build-fake.sh` builds the Camera app with two pretended cameras. The emulator cannot test turned frames that are flipped, because
-there the GPU that draws is not the one that shows.
+there the GPU that draws is not the one that shows. The compositor starts there about a minute after the boot; before that, `DwmFlush` fails and Windows' graphics code draws alone.
 
 ## On the PC
 

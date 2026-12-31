@@ -61,9 +61,10 @@ each sensor as a HID sensor; the Sensor Service (`base/services/sensorservice`) 
   1803. The U-Boot fork has both. An older U-Boot in `boot_b` has to be replaced, or LiberNT finds no sensors.
 - The screen can be locked in Settings, in the quick settings or with Win+O. Which programs count for the rotation preferences, the angles at which the
   screen turns, and some registry values are LiberNT's own choice, because Microsoft does not document them.
-- Turned pictures cost little, because the GPU draws the last step turned. If that is not possible, the display driver copies each picture turned with the CPU.
-- A turn needs seven surfaces of the size of the screen. Started from RAM, the phone often has memory for only six, and the turn fails with 0x80000011.
-- A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B.
+- The compositor turns the picture with the GPU, or dxgkrnl turns it with the CPU while there is no compositor. Since 31 December 2026 this is upstream's code, which replaced the
+  code of this project, see `docs/kernel/display-rotation.md` in LiberNT. The compositor draws the mouse pointer while the screen is turned.
+- With the replaced code, a turn needed seven surfaces of the size of the screen. Started from RAM, the phone often has memory for only six, and the turn failed with 0x80000011. Not measured with upstream's code.
+- A person checked turning, the lock, touch and speed on the phone on 29 December 2026, with LiberNT in slot B and the replaced code. Upstream's code ran only in the emulator so far.
 - Desktop icons that do not fit after a turn move to free places and return afterwards. The places are forgotten when Explorer restarts.
 - Missing: other programs that use the gyroscope or compass, Active Edge.
 
