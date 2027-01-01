@@ -1,6 +1,6 @@
 # State of the GPU
 
-As of 31 December 2026. The table of test results is from round 34 on 25 December; round 40 had the same Direct3D failures, without
+As of 1 January 2027. The table of test results is from round 34 on 25 December; round 40 had the same Direct3D failures, without
 `budget` and `wgl_window_offset`.
 
 ## What runs
@@ -10,7 +10,7 @@ As of 31 December 2026. The table of test results is from round 34 on 25 Decembe
 | Kernel driver | LiberNT `drivers/directx/qcomadreno` | a queue per program, turns of 2 ms, hung programs stopped after 2 or 10 s, clock from 180 to 430 MHz by load, off when idle |
 | Display driver | LiberNT `drivers/directx/qcomdpu` | desktop composed on the GPU, pictures switched at the real vertical sync |
 | OpenGL | Mesa freedreno, `mesa_gallium.dll` | 60 frames per second fullscreen |
-| Direct3D 10 and 11 | Mesa `d3d10umd` on freedreno, `adrenod3d.dll` | feature levels 10_0, 10_1 and 11_0; video processor, no video decoder |
+| Direct3D 10 and 11 | Mesa `d3d10umd` on freedreno, `adrenod3d.dll` | feature levels 10_0, 10_1 and 11_0; video processor, and [video decoding](#video-decoder) on the video hardware |
 | Vulkan | Mesa Turnip, `vulkan_freedreno.dll` | windows, and `VK_EXT_device_generated_commands` on this GPU generation |
 | Direct3D 12 | vkd3d on Turnip | ExecuteIndirect with state changes, shared resources and fences |
 
@@ -24,7 +24,7 @@ The Pixel 3a is the only phone this ran on.
 |---|---|---|
 | Direct3D 11 and 12: `sampling*`, `forced_samples`, `depth_rules`, `border_colors`, `cube_sampling`, `line_modes`, `geometry_patches`, `resolve`, `coverage`, `sample_rate` | most of the total | limits of the hardware, see below |
 | `d3d11 level_11_1` | 87 | not offered: it needs 8 and 16 samples |
-| `d3d11 video_decode` | 10 | no video decoder |
+| `d3d11 video_decode` | 10 | passes since 1 January 2027 |
 | `d3d11 vertex_fetch` (full version) | 210 | alpha of B8G8R8X8 vertex elements |
 | `dxgi_winetest` | 176 | nearly all change the display mode; the panel has one |
 | `d3d10core_winetest`, `d3d11_winetest` | 4, 16 | constant reads past the declared size; invocation counts without a pixel shader |
@@ -86,6 +86,49 @@ Tests on the phone found all of these.
 
 Limits that were left alone: precision of filter weights and border colors, D16 reads, geometry shader patches of more than 6 points,
 sample masks in the counts of shaders that write buffers, and the ends of rectangular lines.
+
+## Video decoder
+
+Video is decoded by a separate block of the chip, Qualcomm Venus. `qcomvenus` (`drivers/multimedia/qcomvenus`) starts its firmware and gives it one
+picture at a time. `adrenod3d.dll` offers it as a Direct3D 11 video decoder. Programs hand over picture parameters and slices there, but the
+firmware wants a whole stream, so the display driver writes the headers again (`VideoHeaders.cpp`).
+
+| Format | State |
+|---|---|
+| H.264 up to High, 8 bit, also interlaced | 104 of 105 test streams exact. The other one (`slice2_field_aurora4`) has wrong B pictures; the hardware gives the same for the original stream |
+| HEVC Main | 151 of 155 test streams exact. The other four are larger than the hardware allows |
+| VP9 profile 0 | 2 of 2 test files exact |
+| HEVC Main 10 | the hardware decodes it, but it is not offered: there are no P010 textures |
+
+The limit is 4096x2304. The tests used an unmodified FFmpeg for Windows and compared every picture with FFmpeg's software decoder.
+
+Time per picture through Media Foundation's source reader, with the start included:
+
+| Video | Video hardware | Eight processor cores |
+|---|---|---|
+| H.264 1280x720 | 11 ms | 7 ms |
+| H.264 1920x1080 | 21 ms | 13 ms |
+| H.264 1920x1080 interlaced | 33 ms | 14 ms |
+| H.264 3840x2160 | 77 ms | 49 ms |
+
+So 1080p is fast enough for 30 pictures per second, 4K is not. An unmodified mpv for Windows on ARM64 played *Big Buck Bunny* in 1080p with this
+decoder: 11 pictures were dropped in the first seconds and none in the 20 seconds after. A person watched it on the phone, with sound. The driver waits for each picture before it sends the next one; overlapping them is the way to
+make it faster. The power that it saves was not measured.
+
+What an installed phone needs:
+
+- a U-Boot with the nodes `video-codec@aa00000` and `clock-controller@ab00000`. Without them the driver does not load
+- the firmware `venus.*`. `fwimport` copies it from Android at the next start, also on a phone that has the other firmware already
+- for programs that use Media Foundation: a new FFmpeg package. The one that is installed today (`n8.1.3-1`) was built without Direct3D 11 decoding
+  and without VP9, so Media Foundation still decodes on the processor. Programs with their own Direct3D 11 decoding do not need it.
+  Media Foundation has no HEVC decoder in LiberNT
+
+Facts about the hardware, found by tests on the phone:
+
+- `gcc_video_xo_clk` is off after the bootloader. Without it the power domains never come up.
+- Pictures come out in decoding order, one for each input, hidden VP9 pictures included.
+- The firmware writes interlaced video only as two compressed (UBWC) fields. The GPU weaves them into a picture. Both fields of a picture have to
+  be in one input.
 
 ## Choices in the video processor
 

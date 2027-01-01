@@ -156,3 +156,9 @@ there the GPU that draws is not the one that shows. The compositor starts there 
 `phone-39.cmd` is the full GPU round and `phone-41.cmd` a short one; `gpu-image.sh` makes their images, which contain Qualcomm firmware and are private.
 `d3d11 variant_heap` needs 40 s on the phone and switches page heap on for its program. If it is stopped before its end, page heap stays on and the
 Direct3D 11 tests after it become very slow.
+
+`tools/venus-image.sh probe/video.iso tools/phone-dxva.cmd` makes an image that decodes videos on the video hardware and logs their checksums. Give it the
+videos and an `ffmpeg.exe` in `FILES`, and compare the log with `tools/dxva-host/compare.py LOG`. The expected checksums go to
+`device-dump/venus/play/expected.txt`. `tools/phone-mf.cmd` measures Media Foundation with `mfspeed`, which needs
+`MORELIBS="d3d11 mfplat mfreadwrite ole32 mfuuid uuid" tools/build-probe.sh mfspeed`. An image without the modem's firmware has no sound: the loudspeaker
+needs it.

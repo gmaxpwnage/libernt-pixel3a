@@ -13,6 +13,7 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Fingerprint sensor | set up in Settings, then unlocks and signs in; other programs can use it through WinBio and Windows Hello. **It writes to a memory that it shares with Android**, see [docs/hardware.md](docs/hardware.md#fingerprint-sensor) |
 | USB-C dock, keyboard, mouse, storage | work with and without a charger in the dock; the phone supplies 5 V when the dock has none. No HDMI and no Ethernet from the dock, see [docs/hardware.md](docs/hardware.md#usb-c-port-and-docks) |
 | GPU (Adreno 615) | OpenGL, Direct3D 10 to 12, Vulkan and the desktop run on it, see [docs/gpu.md](docs/gpu.md) |
+| Video decoder (Venus) | H.264, HEVC Main and VP9 up to 4096x2304 in Direct3D 11, 1080p plays smoothly; needs the newest U-Boot, see [docs/gpu.md](docs/gpu.md#video-decoder) |
 | Wi-Fi (WCN3990) | scans, connects with WPA2 and passes data on 2.4 and 5 GHz, up to about 300 Mbit/s with 80 MHz channels, see [docs/wifi.md](docs/wifi.md) |
 | Bluetooth (WCN3990) | Classic and LE discovery and Classic pairing worked in a RAM session; the radio starts in the background, about 20 seconds after the start, and came up in sixteen of sixteen starts from RAM; no audio for calls, see [docs/bluetooth.md](docs/bluetooth.md) |
 | Cellular | LTE data over IPv4, text messages and calls over LTE, the microphone works in a call; a service receives calls and texts while the app is closed, tested only with the phone's own number, see [docs/cellular.md](docs/cellular.md) |

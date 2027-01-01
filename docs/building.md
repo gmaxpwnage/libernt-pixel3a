@@ -30,14 +30,14 @@ The `sargo` branch of this repository includes the helper for both RAM and inter
 
 ## Firmware
 
-The GPU, modem, audio processor, Wi-Fi, Bluetooth and fingerprint sensor need programs that belong to Qualcomm, Google and others. The phone
+The GPU, video decoder, modem, audio processor, Wi-Fi, Bluetooth and fingerprint sensor need programs that belong to Qualcomm, Google and others. The phone
 checks the signature of most of them, so nobody else can write replacements. LiberNT does not contain them. `fwimport.exe` (`base/system/fwimport`)
 runs at the first start of an installed system. It copies the files from Android's partitions on the same phone to
 `C:\Windows\System32\drivers\qcom` and `qca`, and the phone restarts once.
 
 - It needs Android's `vendor` and `modem` in the same slot, and `persist`. Installing LiberNT into slot B leaves slot A as the source.
 - It only reads from Android's partitions. It accepts only a Pixel 3a (`ro.product.vendor.device=sargo`).
-- Files that are already there stay. Afterwards there is an empty file `qcom\imported`. If you delete it, the next start looks again.
+- Files that are already there stay. Afterwards there is an empty file `qcom\imported2`. If you delete it, the next start looks again.
 - If a file is missing, the start screen says so. The rest is copied, and every start tries again.
 - The Wi-Fi settings depend on where the phone was sold. The U-Boot fork passes the region on (`libernt,region`). An older U-Boot does not, and the
   file without a region is used.
