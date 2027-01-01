@@ -55,14 +55,14 @@ All of these were checked on the phone, except the last one, which has a test on
 
 | Problem | Now | Commits |
 |---|---|---|
-| A program could reach display memory through the GPU after its surface was freed | the GPU loses the memory when the surface goes (`sharecheck`) | LiberNT [`f9e3196`](https://github.com/gmaxpwnage/LiberNT/commit/f9e31965c6f) |
-| CPU access to a shared surface waited only for the program's own work | it waits for everybody's (`sharecheck`) | LiberNT [`c925eae`](https://github.com/gmaxpwnage/LiberNT/commit/c925eaebc71), Mesa [`9bde552`](https://github.com/gmaxpwnage/libernt-mesa/commit/9bde55281e4) |
-| The GPU stayed on when idle | it is switched off after 0.2 s without work and back on in 1.3 ms (`gpusleep`: 130 times without a failure). If it does not come back, the driver cycles its power once and then leaves it on | LiberNT [`8dad7aa`](https://github.com/gmaxpwnage/LiberNT/commit/8dad7aa04c3) |
-| DXGI reported wrong memory numbers | right (`d3d12 budget`) | LiberNT [`70220bd`](https://github.com/gmaxpwnage/LiberNT/commit/70220bda4cd) |
-| Buffers of window swap chains could not be shared in Direct3D 12 | they can (`shared_shapes`) | LiberNT [`e29744b`](https://github.com/gmaxpwnage/LiberNT/commit/e29744b2750) |
-| Objects were reported as kept at the end | opened shared surfaces are released (`shared_lifetime`) | Mesa [`abbd22d`](https://github.com/gmaxpwnage/libernt-mesa/commit/abbd22d58d6), test in LiberNT [`0b3dbc8`](https://github.com/gmaxpwnage/LiberNT/commit/0b3dbc8d79f) |
-| No shader cache on disk | there is one (`cachecheck`) | Mesa [`87c5c5e`](https://github.com/gmaxpwnage/libernt-mesa/commit/87c5c5eca88) |
-| Programs could crash when they waited for a queue with several threads | only one thread cleans up (`u_barrier_test`) | Mesa [`9d5e969`](https://github.com/gmaxpwnage/libernt-mesa/commit/9d5e969005a) |
+| A program could reach display memory through the GPU after its surface was freed | the GPU loses the memory when the surface goes (`sharecheck`) | LiberNT [`66f810f`](https://github.com/gmaxpwnage/LiberNT/commit/66f810f9378) |
+| CPU access to a shared surface waited only for the program's own work | it waits for everybody's (`sharecheck`) | LiberNT [`4ca8850`](https://github.com/gmaxpwnage/LiberNT/commit/4ca88507cb0), Mesa [`45e4d3c`](https://github.com/gmaxpwnage/libernt-mesa/commit/45e4d3c343c) |
+| The GPU stayed on when idle | it is switched off after 0.2 s without work and back on in 1.3 ms (`gpusleep`: 130 times without a failure). If it does not come back, the driver cycles its power once and then leaves it on | LiberNT [`7ee4ced`](https://github.com/gmaxpwnage/LiberNT/commit/7ee4cedc852) |
+| DXGI reported wrong memory numbers | right (`d3d12 budget`) | LiberNT [`197dd4a`](https://github.com/gmaxpwnage/LiberNT/commit/197dd4a622a) |
+| Buffers of window swap chains could not be shared in Direct3D 12 | they can (`shared_shapes`) | LiberNT [`2f14b3e`](https://github.com/gmaxpwnage/LiberNT/commit/2f14b3ef48e) |
+| Objects were reported as kept at the end | opened shared surfaces are released (`shared_lifetime`) | Mesa [`60266f7`](https://github.com/gmaxpwnage/libernt-mesa/commit/60266f76669), test in LiberNT [`0aaec2f`](https://github.com/gmaxpwnage/LiberNT/commit/0aaec2f2e2b) |
+| No shader cache on disk | there is one (`cachecheck`) | Mesa [`4c45189`](https://github.com/gmaxpwnage/libernt-mesa/commit/4c45189de0d) |
+| Programs could crash when they waited for a queue with several threads | only one thread cleans up (`u_barrier_test`) | Mesa [`0fe88ce`](https://github.com/gmaxpwnage/libernt-mesa/commit/0fe88ce792f) |
 
 ## Facts about the hardware
 
