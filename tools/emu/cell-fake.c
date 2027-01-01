@@ -94,8 +94,9 @@ static NTSTATUS Take(PRADIO Radio, const CELLRADIO_REQUEST *Request)
             Radio->CallAt = Radio->Ticks;
             break;
         case CellRadioAnswer: Call->State = CELLRADIO_CALL_ACTIVE; break;
-        case CellRadioEnd: if (!Call->Incoming) Radio->BackAt = Radio->Ticks; RtlZeroMemory(Call, sizeof(*Call)); break;
+        case CellRadioEnd: if (!Call->Incoming) Radio->BackAt = Radio->Ticks; RtlZeroMemory(Call, sizeof(*Call)); Radio->Status.Muted = 0; break;
         case CellRadioSendTones: Class = CELLRADIO_CLASS_TONES; break;
+        case CellRadioMute: if (!Call->State) return STATUS_DEVICE_NOT_READY; Radio->Status.Muted = Request->Call != 0; Class = CELLRADIO_CLASS_SOUND; break;
         case CellRadioSendMessage: /* service center, flags, reference, then the address */
             if (Center > 20 || Request->Pdu[Center + 3] > 28) return STATUS_INVALID_PARAMETER;
             RtlCopyMemory(Radio->Address, Request->Pdu + Center + 3, sizeof(Radio->Address));

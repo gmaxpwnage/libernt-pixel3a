@@ -44,6 +44,7 @@ static void Tick2(void)
     if (St.Calls[0].State == 5 && t - CallAt > 5000) St.Calls[0].State = 3;
     if (SendAt && t - SendAt > 1500) { SendAt = 0; ReplyAt = t; St.RequestDone[1] = Next; ++State; }
     if (ReplyAt && t - ReplyAt > 3000) { ReplyAt = 0; Deliver(LastPeer, "Got it, thanks! See you at seven.", 1, 1); }
+    if (!St.Calls[0].State) St.Muted = 0;
     if (St.Calls[0].State != Before) ++State;
 }
 static void Tick(void) { static int First; Tick2(); if (!First++) ++State; }
@@ -69,6 +70,7 @@ DWORD RadioRequest(HANDLE R, const CELLRADIO_REQUEST *Q, PDWORD N)
             n = Q->Pdu[Q->Pdu[0] + 3]; LastPeer[0] = '+'; for (i = 0; i < n; ++i) LastPeer[1 + i] = (CHAR)('0' + ((Q->Pdu[Q->Pdu[0] + 5 + i / 2] >> (i % 2 * 4)) & 15)); LastPeer[1 + n] = 0;
             SendAt = GetTickCount(); return 0;
         case CellRadioSendTones: St.RequestDone[2] = Next; ++State; return 0;
+        case CellRadioMute: St.Muted = Q->Call != 0; St.RequestDone[3] = Next; ++State; return 0;
     }
     St.RequestDone[0] = Next; ++State; return 0;
 }

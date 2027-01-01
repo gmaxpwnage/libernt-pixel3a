@@ -27,6 +27,8 @@ Tested on one phone in one network, on 26 to 28 December 2026.
 | Notifications with reply, answer and decline | in the emulator with a pretended radio; on the phone only the one for a text |
 | Receive a call and answer it on the lock screen | a person did it on the installed system on 30 December 2026 |
 | Decline and end a call on the lock screen | in the emulator with a pretended radio; not tested on the phone |
+| Mute the microphone, in the app and on the lock screen | in the emulator with a pretended radio, and the driver against a model of the microphone converter. Written to the phone on 1 January 2027; whether the other side hears nothing is not tested |
+| Close the window to hang up | in the emulator with a pretended radio; written to the phone on 1 January 2027, not tested there |
 | Display and touch off at the ear | a person did it in a real call on 30 December 2026, see [hardware.md](hardware.md#sensors-and-turning-the-screen). A call that ends at the ear: only in the emulator, with a pretended radio and sensor |
 
 Not tested: **emergency calls**, texts from other phones, other networks, a lost connection, the sound of the
@@ -42,7 +44,7 @@ Not there yet: loudspeaker and volume during a call, echo cancelling, IPv6, call
 - The service starts when the modem driver offers its device interface. It keeps received texts and missed calls in
   `%ProgramData%\LiberNT\Phone\waiting.txt` until the app has saved them.
 - `phone.exe /background` starts at sign-in and ends at once without a cellular radio. Closing the window hides the app, so calls ring and texts arrive
-  without it. Nobody is notified before the first sign-in; the service keeps what arrives until then.
+  without it. It also ends a call, but not one that only rings. Nobody is notified before the first sign-in; the service keeps what arrives until then.
 - The history, with its unread marks, is in `%LOCALAPPDATA%\Phone\history.txt`. **It holds numbers and texts, and is not encrypted.**
 - Only the system, administrators and local services may open the modem driver.
 - An installed system from before this change needs the new files and also the registry entries of the service, `SvcHost`, `Run` and the sounds, from
