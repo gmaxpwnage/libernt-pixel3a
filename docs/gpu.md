@@ -1,12 +1,13 @@
 # State of the GPU
 
-As of 25 December 2026, test round 34 on the phone. Work is paused here.
+As of 31 December 2026. The table of test results is from round 34 on 25 December; round 40 had the same Direct3D failures, without
+`budget` and `wgl_window_offset`.
 
 ## What runs
 
 | Part | Where | State |
 |---|---|---|
-| Kernel driver | LiberNT `drivers/directx/qcomadreno` | a queue per program, turns of 2 ms, hung programs stopped after 2 or 10 s, clock from 180 to 430 MHz by load |
+| Kernel driver | LiberNT `drivers/directx/qcomadreno` | a queue per program, turns of 2 ms, hung programs stopped after 2 or 10 s, clock from 180 to 430 MHz by load, off when idle |
 | Display driver | LiberNT `drivers/directx/qcomdpu` | desktop composed on the GPU, pictures switched at the real vertical sync |
 | OpenGL | Mesa freedreno, `mesa_gallium.dll` | 60 frames per second fullscreen |
 | Direct3D 10 and 11 | Mesa `d3d10umd` on freedreno, `adrenod3d.dll` | feature levels 10_0, 10_1 and 11_0; video processor, no video decoder |
@@ -27,28 +28,50 @@ The Pixel 3a is the only phone this ran on.
 | `d3d11 vertex_fetch` (full version) | 210 | alpha of B8G8R8X8 vertex elements |
 | `dxgi_winetest` | 176 | nearly all change the display mode; the panel has one |
 | `d3d10core_winetest`, `d3d11_winetest` | 4, 16 | constant reads past the declared size; invocation counts without a pixel shader |
-| `opengl32 wgl_window_offset` | 15 | not solved |
-| `d3d11 render_formats` | 15 | not solved |
-| `d3d12 shared_shapes`, `budget`; `d3d11 composition_queue`, `update_rules`, `on12_rules`, `video_textures`; `dxgi no_compositor` | 7 or fewer each | single gaps |
+| `opengl32 wgl_window_offset` | 15 | passes since round 40 |
+| `d3d11 render_formats` | 15 | those in the log ask for 8 samples, which the hardware does not have |
+| `d3d12 shared_shapes`, `budget` (passes since round 40); `d3d11 composition_queue`, `update_rules`, `on12_rules`, `video_textures`; `dxgi no_compositor` | 7 or fewer each | single gaps |
 | `dwmstack screen_reads` | 1, in about half of the runs | the test polls for a wait that is very short here |
 
 ## Open
 
-1. **Memory hole.** A program that keeps an import open after its surface was freed can still reach that display memory through the GPU.
-   Fix this first, before anyone runs programs they don't trust.
-2. **Battery.** The GPU is not switched off when idle and has no clock gating.
-3. CPU access to a shared surface waits only for the program's own work.
-4. vkd3d lacks depth and stencil resolves, sample positions, view instancing and shared buffers of window swap chains.
-5. DXGI reports half of the RAM as dedicated system memory instead of shared, and its use stays at 0. The segment in the softgpu engine
-   (`SharesSystemMemory`) holds no allocations. It must not be an aperture: dxgkrnl then gives its own presents virtual addresses, and
-   copies to the screen fail.
-6. The Direct3D 11 runtime sometimes reports objects at the end that the driver kept.
-7. There is no shader cache on disk.
+| Open item | State |
+|---|---|
+| The installer image 2026.12.31 still has the memory hole | it was built before the fixes below. Do not run programs there that you don't trust; a new release is needed |
+| Clock gating | missing. The register values are only known from GPL sources, so they cannot be copied |
+| Power saved by switching the GPU off | not measured |
+| Rescue when the GPU does not come back | its steps worked by hand from U-Boot. It was never needed in LiberNT, so it has not run there |
+| `dwmstack dwm_restart` | after `dwm.exe` is killed, the new one gets no display memory, and the desktop stays without composition until the next start. It fails the same without the fixes below, so it came with upstream's changes at the end of December. The display memory holds six full-screen pictures |
+| `dxgi frameless_present` | one failure with maximized windows, the same without the fixes below |
+| `d3d12 shared_shapes` | 1 failure of 2046 checks: a shared depth texture of Direct3D 11 does not open in Direct3D 12 |
+| vkd3d: depth and stencil resolves, sample positions | missing. This GPU cannot do them |
+| vkd3d: view instancing | missing. It is optional and reported as not supported |
+
+The single gaps in the table above are open too.
+
+## Solved on 31 December 2026
+
+All of these were checked on the phone, except the last one, which has a test on the PC. The commits are in the `sargo` branches of the two forks.
+
+| Problem | Now | Commits |
+|---|---|---|
+| A program could reach display memory through the GPU after its surface was freed | the GPU loses the memory when the surface goes (`sharecheck`) | LiberNT [`f9e3196`](https://github.com/gmaxpwnage/LiberNT/commit/f9e31965c6f) |
+| CPU access to a shared surface waited only for the program's own work | it waits for everybody's (`sharecheck`) | LiberNT [`c925eae`](https://github.com/gmaxpwnage/LiberNT/commit/c925eaebc71), Mesa [`9bde552`](https://github.com/gmaxpwnage/libernt-mesa/commit/9bde55281e4) |
+| The GPU stayed on when idle | it is switched off after 0.2 s without work and back on in 1.3 ms (`gpusleep`: 130 times without a failure). If it does not come back, the driver cycles its power once and then leaves it on | LiberNT [`8dad7aa`](https://github.com/gmaxpwnage/LiberNT/commit/8dad7aa04c3) |
+| DXGI reported wrong memory numbers | right (`d3d12 budget`) | LiberNT [`70220bd`](https://github.com/gmaxpwnage/LiberNT/commit/70220bda4cd) |
+| Buffers of window swap chains could not be shared in Direct3D 12 | they can (`shared_shapes`) | LiberNT [`e29744b`](https://github.com/gmaxpwnage/LiberNT/commit/e29744b2750) |
+| Objects were reported as kept at the end | opened shared surfaces are released (`shared_lifetime`) | Mesa [`abbd22d`](https://github.com/gmaxpwnage/libernt-mesa/commit/abbd22d58d6), test in LiberNT [`0b3dbc8`](https://github.com/gmaxpwnage/LiberNT/commit/0b3dbc8d79f) |
+| No shader cache on disk | there is one (`cachecheck`) | Mesa [`87c5c5e`](https://github.com/gmaxpwnage/libernt-mesa/commit/87c5c5eca88) |
+| Programs could crash when they waited for a queue with several threads | only one thread cleans up (`u_barrier_test`) | Mesa [`9d5e969`](https://github.com/gmaxpwnage/libernt-mesa/commit/9d5e969005a) |
 
 ## Facts about the hardware
 
 Tests on the phone found all of these.
 
+- The management processor reaches its memory through the GPU's bus interface. If that is still halted (`GBIF_HALT`) when the processor starts again,
+  it reports a good start but never answers the request for the graphics rail. Release it before the GPU is switched off.
+- The power sequencer answers a wake request only if it sleeps, and it has to be awake before the power of the whole block (CX) is cycled.
+  The firmware in the management processor survives that.
 - Compressed (UBWC) images lose texels when a shader stores to them. Only a7xx and later can do that.
 - The command processor fetches ahead of `CP_WAIT_MEM_WRITES` and `CP_WAIT_FOR_ME`. Commands that the GPU writes for itself need padding
   after the waits: 16 dwords are too few, 48 are enough, the driver uses 192.

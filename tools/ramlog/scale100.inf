@@ -1,0 +1,10 @@
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+; The graphics tests look for their windows at unscaled positions
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontDPI","LogPixels",0x00010001,96
+HKLM,"SYSTEM\CurrentControlSet\Hardware Profiles\0000\Software\Fonts","LogPixels",0x00010001,96
+HKLM,"SYSTEM\CurrentControlSet\Hardware Profiles\0001\Software\Fonts","LogPixels",0x00010001,96
+HKCU,"Control Panel\Desktop\WindowMetrics","AppliedDPI",0x00010001,96
+HKLM,"SYSTEM\CurrentControlSet\Services\ramlog\Parameters","Minutes",0x00010001,20

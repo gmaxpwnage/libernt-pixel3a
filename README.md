@@ -23,8 +23,8 @@ The system starts from RAM over USB, which writes nothing to the phone, or from 
 | Battery | charge, voltage, power, temperature and external power are reported, also with the cable out; shuts down on a low, empty or overheated battery; charging below 100% is not yet tried, see [docs/hardware.md](docs/hardware.md#battery) |
 | Camera | both cameras work in the Camera app at 30 frames per second, up to 3 megapixels, with autofocus, tap to focus and flash for the rear one; the picture turns with the screen, see [docs/hardware.md](docs/hardware.md#cameras) |
 
-**GPU work is paused as of 25 December 2026.** Close the memory hole in [docs/gpu.md](docs/gpu.md#open) before you run programs that
-you don't trust.
+**The installer image 2026.12.31 still has a memory hole in the GPU driver.** Do not run programs there that you don't trust. The branches below have
+the fix since 31 December 2026. [docs/gpu.md](docs/gpu.md#open) lists what is open.
 
 ## Where the code is
 

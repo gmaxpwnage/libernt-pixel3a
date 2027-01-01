@@ -32,7 +32,7 @@ new rule for flip chains.
 
 6. `[QCOMDWC3]`, `[QCOMTOUCH]` and `[QCOMBTN]`
 7. `[SOFTGPU]`, `[QCOMADRENO]`, `[QCOMDPU]`, `[OPENGL32]`, `[MESA_GALLIUM]`, together with the Mesa commits that add the LiberNT render node.
-   Fix the memory hole in [gpu.md](gpu.md#open) first.
+   Include the fix for the memory hole, see [gpu.md](gpu.md#solved-on-31-december-2026).
 
 **Wi-Fi**
 
@@ -110,6 +110,12 @@ new rule for flip chains.
     any driver`, after the Phone Service. `[PHONESVC][SENSORSERVICE][QCOMSENSOR] Read proximity sensors by the HID usage tables`, after the display at the ear.
     None of them has run on the phone yet, only in the emulator with pretended hardware.
 
+**GPU fixes of 31 December**
+
+33. `[UTIL]` barrier and `[D3D10UMD]` opened resources in Mesa, `[DXGI][VKD3D]` shareable buffers. They need nothing else.
+34. `[DXGKRNL][QCOMADRENO]` lost memory, `[QCOMADRENO]` wait, idle and `[DXGKRNL][QCOMADRENO][QCOMDPU][SOFTGPU]` memory numbers, in this order, after the GPU
+    drivers. Mesa's `[FREEDRENO]` wait follows LiberNT's. `[UTIL][FREEDRENO]` shader cache goes with the Mesa commits for the render node.
+
 ## What a pull request still needs
 
 - **Results on Windows 11.** LiberNT wants a table with Windows 11, before and after. There are no Windows 11 results yet.
@@ -155,6 +161,7 @@ For `sargo` on current master:
 | Fingerprint and sign-in commits | arm64 in debug and release build, amd64 and i386 in debug build, not built one by one. Their host tests pass. Clang's analyzer ran on every C and C++ file but the keyboard layouts and found no real defect; cppcheck, clang-tidy and `-fanalyzer` were not run. `VirtualKey` in the emulator: 32 failures of 486 before, none after. Setup, unlock, sign-in, a foreign finger, the lockout, the prompt and the keys work in the emulator with a pretended sensor. The fix for the message after a failed sign-in has no test |
 | Sleep commits | arm64 in debug and release build; the kernel, `win32k`, `powrprof`, `msgina` and the two services also for amd64 and i386. Not built one by one. Their host tests and the kernel tests for power pass, the latter in the emulator. Clang's analyzer found nothing in the new code; cppcheck, clang-tidy and `-fanalyzer` were not run. A person used sleep on the phone, and a call woke it |
 | Sound commits | arm64 in debug and release build, their host tests pass, also with the address and undefined behavior sanitizers; sound plays on the phone; not tried in the emulator |
+| GPU fixes of 31 December | arm64 in release build; the Direct3D parts and `dxgkrnl` also for arm64, amd64 and i386 in debug build. The kernel drivers were compiled for arm64 and their host tests run at each commit, and all pass. Clang's analyzer on the changed driver files and `swapchain.c` found nothing in the new code; cppcheck and clang-tidy were not run. Tested on the phone from RAM with the full round, see [gpu.md](gpu.md) |
 | Display at the ear | arm64 in debug and release build, `phoneservice`, `sensorservice` and `win32k` also for amd64 and i386 in debug build; not built one by one. The host tests `sensors.*`, `phone.*` and `win32k.touch_pressed` pass. Tested in the emulator and in a call on the phone |
 
 Before the move to current master, each commit's C and C++ files were checked for compile errors on their own, so the history can be bisected.

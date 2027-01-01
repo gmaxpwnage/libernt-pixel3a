@@ -133,6 +133,10 @@ there the GPU that draws is not the one that shows. The compositor starts there 
 | `runtests.c` | runs each test of a test program in its own process and reports crashes with their place |
 | `adrenotest.c` | kernel driver alone, including programs that hang the GPU on purpose |
 | `vkcheck.c`, `dgccheck.c` | Vulkan, and commands that the GPU generates |
+| `gpusleep.c` | the GPU is switched off when idle and comes back with the next work, which is right, in time and without a restart |
+| `sharecheck.c` | shared display memory: the GPU loses a freed surface, and a wait covers the work of other programs |
+| `cachecheck.c` | the shader cache on disk, in three runs |
+| `gpu-sleep.sh` | the GPU's sleep and wake step by step from U-Boot, without LiberNT; after `gpu-power.sh` and `gpu-hfi.sh` |
 | `vorder.c` | vertex order and winding of every primitive type |
 | `camtest.c` | cameras through Media Foundation: sizes, frame rate, brightness and many starts in a row; `phone-camera.cmd` runs it with `MORE=camtest tools/auto-image.sh`. **Its log holds small pictures of what the cameras saw.** |
 | `emmccheck.c` | storage: checksums of partitions, speed, and that a write outside of LiberNT's partitions is refused |
@@ -148,3 +152,7 @@ there the GPU that draws is not the one that shows. The compositor starts there 
 | `osktouch.c`, `uiscale.c` | touches the screen, and sets its scale |
 | `exitbusy.c` | programs that end while the GPU has their work queued |
 | `pacebench.c`, `showbench.c`, `timerbench.c`, `screenread.c`, `readback.c` | timing of frames, windows, waits and reads |
+
+`phone-39.cmd` is the full GPU round and `phone-41.cmd` a short one; `gpu-image.sh` makes their images, which contain Qualcomm firmware and are private.
+`d3d11 variant_heap` needs 40 s on the phone and switches page heap on for its program. If it is stopped before its end, page heap stays on and the
+Direct3D 11 tests after it become very slow.

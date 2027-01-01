@@ -40,6 +40,8 @@ the pins.
 
 ## Known traps
 
+- Every start of a U-Boot from RAM uses up one start of the active slot until that slot is marked as good. `fastboot getvar all` shows the
+  rest as `slot-retry-count`; `fastboot set_active a` (or `b`) gives the slot new starts and writes to the phone.
 - When slot B is active and has no starts left, the stock bootloader does not run a U-Boot from RAM either and comes back at once.
   `fastboot set_active b` gives it three more.
 - fastboot commands to U-Boot can be 64 characters long at most.
