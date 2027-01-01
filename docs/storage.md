@@ -72,13 +72,24 @@ if slot B is the active one.
 
 ## Driver
 
-`drivers/bus/sd/qcom.c` adds Qualcomm's part to LiberNT's SD core: 8 bits, High Speed, about 40 MB/s. HS200 and HS400 are missing.
+`drivers/bus/sd/qcom.c` adds Qualcomm's part to LiberNT's SD core: 8 bits, HS400 with enhanced strobe at
+192 MHz. On the test phone it reads 218 to 251 MB/s (163 while the system
+was busy after its first start) and writes about 120 MB/s. High Speed, used until 1 January 2027, read 41 MB/s.
+
+- HS200 takes over if HS400 fails, with the host's 16 sampling phases tried one by one. It read 130 MB/s with errors provoked on purpose.
+  Without the supplies, clocks or host version that the fast modes need, the card stays at High Speed.
+- HS400 takes 384 MHz from PLL 6, which the host halves. The host hears no answer in HS400 until the card clock is at full speed and
+  its delay line has locked.
+- After a failed transfer the driver sets the delay line again and repeats the transfer.
+- DMA uses 64-bit addresses. With 32 bits, memory above 4 GB went through an uncached copy, and that limited reading to about 40 MB/s in any mode.
+- Crash dumps work, inside the same writable sectors.
+- Command queueing, which Android uses, is missing. So is HS400 without enhanced strobe.
 
 - **Writes pass only inside the sectors that the device tree property `libernt,writable-sectors` names**, here `system_b` and `vendor_b`. Without the
   property the disk is read-only. Erasing and the card's settings follow the same rule.
 - The card clock comes from PLL 6, which is source 2 of its generator.
 - A reset of the host ends only after its power request is answered (status 0x240, clear 0x248, answer 0x24c).
-- The data port returns the first word forever, so every transfer uses ADMA2. That is also why there are no crash dumps.
+- The data port returns the first word forever, so every transfer uses ADMA2.
 - The host never reports a card.
 
 ## Wrong data after a read
@@ -99,5 +110,11 @@ On one phone, on 26 December 2026:
 - After a normal shutdown the registry is complete and a copied file of 6 MB is whole.
 - Five power losses in a row: the registry recovered each time. Before the fix (`[NTOS:CM]`) the second one broke it for good.
 - The stock bootloader accepts the mark of `slot_ok`, and a restart after it does not fall back to the bootloader.
+
+On 1 January 2027, with HS400:
+
+- Partition checksums are the same in every run, with errors provoked in HS400 and in HS200 too. 64 MB written and read back have no wrong word, also after sleep.
+- A crash on purpose wrote a dump of 490 MB, and `MEMORY.DMP` was there after the restart.
+- Asleep the phone took 351 mW, with the driver before it 334 mW (one measurement each).
 
 Not tested: Android's start after `set_active a` since slot B holds LiberNT, a full disk, long use.
